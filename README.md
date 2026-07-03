@@ -1,9 +1,9 @@
 # Climbing Wall Community App (ClimbConnect)
 
 > **Project status — early development.** The app is under active construction:
-> features are incomplete and known bugs remain. Day-to-day work (fixes,
-> experiments, breaking changes) happens on the [`wip`](../../tree/wip) branch.
-> `main` holds an organized initial snapshot of the codebase.
+> features are incomplete and known bugs remain. All current code lives on this
+> [`feature`](../../tree/feature) branch. `main` is intentionally empty until the
+> app is stable enough to merge.
 
 A global climbing platform focused on connecting climbers through reputation,
 experience and community knowledge — not followers or likes.
