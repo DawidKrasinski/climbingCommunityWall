@@ -4,29 +4,27 @@ import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
 import { CreateSheet } from '@/features/create/CreateSheet';
 import { MessagesRail } from '@/features/messaging/MessagesRail';
-import { useIsDesktop } from '@/lib/useIsDesktop';
 
 export function AppShell() {
   const [showCreate, setShowCreate] = useState(false);
-  const isDesktop = useIsDesktop();
 
   return (
-    <div className="flex w-full" style={{ height: '100dvh' }}>
-      {isDesktop && <Sidebar onCreate={() => setShowCreate(true)} />}
+    <div className="flex w-full min-h-0" style={{ height: '100dvh' }}>
+      <Sidebar onCreate={() => setShowCreate(true)} />
 
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        {/* Mobile: full width. Desktop: a centered reading column with borders. */}
-        <div className="flex-1 flex justify-center overflow-hidden">
-          <div className="w-full lg:max-w-2xl lg:border-x border-border flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0 min-h-0">
+        <div className="flex-1 flex justify-center overflow-hidden min-h-0">
+          <div className="w-full h-full min-h-0 lg:max-w-2xl lg:border-x border-border flex flex-col overflow-hidden">
             <Outlet />
           </div>
         </div>
 
-        {!isDesktop && <BottomNav onCreate={() => setShowCreate(true)} />}
+        <div className="lg:hidden flex-shrink-0">
+          <BottomNav onCreate={() => setShowCreate(true)} />
+        </div>
       </div>
 
-      {/* Third column: persistent conversation list (desktop only) */}
-      {isDesktop && <MessagesRail />}
+      <MessagesRail />
 
       {showCreate && <CreateSheet onClose={() => setShowCreate(false)} />}
     </div>
