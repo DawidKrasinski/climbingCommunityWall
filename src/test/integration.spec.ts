@@ -104,6 +104,15 @@ describe('integration: activity -> reputation flow', () => {
     s.addReview('a', 'b', 4);
     expect(s.trustScore('b')).toBe(s.trustScore('b'));
   });
+
+  it('recalculates average when a review is edited', () => {
+    const climb = s.logClimb('a', ['b']);
+    s.confirmClimb('b', climb);
+    const reviewId = s.addReview('a', 'b', 3);
+    expect(s.trustScore('b')).toBe(30);
+    s.updateReview('a', reviewId, 5);
+    expect(s.trustScore('b')).toBe(50);
+  });
 });
 
 describe('integration: confirmation consistency', () => {

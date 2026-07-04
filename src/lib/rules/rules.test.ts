@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { evaluateJoin, isRequestActive, type JoinContext } from './partner';
-import { evaluateReview, normalizeRating } from './reviews';
+import { evaluateReview, normalizeRating, evaluateReviewUpdate, normalizeReviewContent } from './reviews';
 import { isClimbConfirmed, evaluateLogClimb, canConfirm } from './climbs';
 
 const NOW = new Date('2026-06-25T12:00:00Z');
@@ -150,6 +150,46 @@ describe('normalizeRating', () => {
   it('rounds fractional ratings', () => {
     expect(normalizeRating(4.4)).toBe(4);
     expect(normalizeRating(4.6)).toBe(5);
+  });
+});
+
+describe('evaluateReviewUpdate', () => {
+  const review = { id: 'r1', reviewer_id: 'a' };
+
+  it('allows the author to edit their review', () => {
+    expect(evaluateReviewUpdate({ actorId: 'a', review })).toEqual({ allowed: true });
+  });
+
+  it('blocks other users, missing auth, and missing review', () => {
+    expect(evaluateReviewUpdate({ actorId: 'b', review }).reason).toBe('not_owner');
+    expect(evaluateReviewUpdate({ actorId: null, review }).reason).toBe('not_authenticated');
+    expect(evaluateReviewUpdate({ actorId: 'a', review: null }).reason).toBe('not_found');
+  });
+
+  it('blocks banned reviewers', () => {
+    expect(
+      evaluateReviewUpdate({ actorId: 'a', review, reviewerBanned: true }).reason,
+    ).toBe('reviewer_banned');
+  });
+});
+
+describe('normalizeReviewContent', () => {
+  it('normalizes rating, dedupes tags, and trims comment', () => {
+    expect(
+      normalizeReviewContent({
+        rating: 4,
+        tags: [' safe ', 'safe', 'ok'],
+        comment: '  great  ',
+      }),
+    ).toEqual({ rating: 4, tags: ['safe', 'ok'], comment: 'great' });
+  });
+
+  it('returns null for invalid rating', () => {
+    expect(normalizeReviewContent({ rating: 0 })).toBeNull();
+  });
+
+  it('treats blank comment as null', () => {
+    expect(normalizeReviewContent({ rating: 3, comment: '   ' })?.comment).toBeNull();
   });
 });
 

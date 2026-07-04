@@ -4,7 +4,7 @@
 // client uses. Integration tests assert cross-system consistency against it.
 
 import { evaluateJoin } from '@/lib/rules/partner';
-import { evaluateReview } from '@/lib/rules/reviews';
+import { evaluateReview, evaluateReviewUpdate, normalizeReviewContent } from '@/lib/rules/reviews';
 import { isClimbConfirmed, evaluateLogClimb } from '@/lib/rules/climbs';
 import { computeTrustScore } from '@/lib/trust';
 
@@ -183,6 +183,20 @@ export class FakeServer {
     return review.id;
   }
 
+  /** Mirrors reviews UPDATE (author only, rating 1–5). */
+  updateReview(actorId: string | null, reviewId: string, rating: number): void {
+    const review = this.reviews.find((r) => r.id === reviewId) ?? null;
+    const decision = evaluateReviewUpdate({
+      actorId,
+      review: review ? { id: review.id, reviewer_id: review.reviewer_id } : null,
+      reviewerBanned: actorId ? this.profiles.get(actorId)?.banned : false,
+    });
+    if (!decision.allowed) throw new Error(decision.reason);
+    const content = normalizeReviewContent({ rating });
+    if (!content) throw new Error('invalid_rating');
+    review!.rating = content.rating;
+  }
+
   /** Mirrors recompute_trust_score() (reviews from banned users excluded). */
   trustScore(userId: string): number {
     const reviews = this.reviews.filter(
@@ -190,16 +204,9 @@ export class FakeServer {
     );
     const reviewCount = reviews.length;
     const avgRating = reviewCount ? reviews.reduce((s, r) => s + r.rating, 0) / reviewCount : 0;
-    const confirmedClimbs = [...this.climbs.values()].filter(
-      (c) => this.isClimbConfirmed(c.id) && c.participants.some((p) => p.user_id === userId),
-    ).length;
     return computeTrustScore({
       reviewCount,
       avgRating,
-      confirmedClimbs,
-      contributions: 0,
-      certifications: 0,
-      accountAgeDays: 0,
     });
   }
 }

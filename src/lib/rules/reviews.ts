@@ -49,3 +49,49 @@ export function normalizeRating(value: unknown): number | null {
   if (rounded < 1 || rounded > 5) return null;
   return rounded;
 }
+
+export type ReviewUpdateDenialReason =
+  | 'not_authenticated'
+  | 'not_found'
+  | 'not_owner'
+  | 'reviewer_banned';
+
+export interface ReviewUpdateContext {
+  actorId: string | null;
+  review: { id: string; reviewer_id: string } | null;
+  reviewerBanned?: boolean;
+}
+
+export function evaluateReviewUpdate(ctx: ReviewUpdateContext): {
+  allowed: boolean;
+  reason?: ReviewUpdateDenialReason;
+} {
+  if (!ctx.actorId) return { allowed: false, reason: 'not_authenticated' };
+  if (ctx.reviewerBanned) return { allowed: false, reason: 'reviewer_banned' };
+  if (!ctx.review) return { allowed: false, reason: 'not_found' };
+  if (ctx.actorId !== ctx.review.reviewer_id) return { allowed: false, reason: 'not_owner' };
+  return { allowed: true };
+}
+
+export interface ReviewContentInput {
+  rating: unknown;
+  tags?: readonly string[];
+  comment?: string | null;
+}
+
+export interface NormalizedReviewContent {
+  rating: number;
+  tags: string[];
+  comment: string | null;
+}
+
+/** Validates rating/tags/comment for create or update. */
+export function normalizeReviewContent(input: ReviewContentInput): NormalizedReviewContent | null {
+  const rating = normalizeRating(input.rating);
+  if (rating === null) return null;
+
+  const tags = [...new Set((input.tags ?? []).map((t) => t.trim()).filter(Boolean))];
+  const comment = input.comment?.trim() ? input.comment.trim() : null;
+
+  return { rating, tags, comment };
+}
