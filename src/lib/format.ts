@@ -43,3 +43,11 @@ export function gradeRange(min: string | null, max: string | null): string | nul
 export function timeOfDay(iso: string, locale = 'en'): string {
   return new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
+
+/** Profile stat: month + year, e.g. "cze 2026" / "Jun 2026". */
+export function formatMemberSince(iso: string, locale = 'en'): string {
+  return new Date(iso).toLocaleDateString(locale, {
+    month: 'short',
+    year: 'numeric',
+  });
+}

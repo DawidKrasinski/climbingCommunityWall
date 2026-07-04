@@ -22,7 +22,6 @@ export interface ProfileStats {
   climbs: number;
   partners: number;
   reviews: number;
-  routes: number;
 }
 
 export function useProfileStats(userId: string | undefined) {
@@ -30,7 +29,7 @@ export function useProfileStats(userId: string | undefined) {
     queryKey: ['profile-stats', userId],
     enabled: !!userId,
     queryFn: async (): Promise<ProfileStats> => {
-      const [climbs, reviews, routes, partners] = await Promise.all([
+      const [climbs, reviews, partners] = await Promise.all([
         supabase
           .from('session_participants')
           .select('session_id', { count: 'exact', head: true })
@@ -40,10 +39,6 @@ export function useProfileStats(userId: string | undefined) {
           .select('id', { count: 'exact', head: true })
           .eq('reviewee_id', userId!),
         supabase
-          .from('routes')
-          .select('id', { count: 'exact', head: true })
-          .eq('created_by', userId!),
-        supabase
           .from('partner_request_participants')
           .select('id', { count: 'exact', head: true })
           .eq('user_id', userId!),
@@ -51,7 +46,6 @@ export function useProfileStats(userId: string | undefined) {
       return {
         climbs: climbs.count ?? 0,
         reviews: reviews.count ?? 0,
-        routes: routes.count ?? 0,
         partners: partners.count ?? 0,
       };
     },
