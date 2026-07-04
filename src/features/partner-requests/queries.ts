@@ -4,7 +4,7 @@ import type { PartnerRequest, Profile } from '@/lib/supabase/database.types';
 import { isRequestActive } from '@/lib/rules/partner';
 
 export interface PartnerRequestWithAuthor extends PartnerRequest {
-  author: Profile;
+  author: Profile | null;
   participant_count: number;
 }
 
@@ -22,9 +22,9 @@ export function usePartnerRequests() {
       if (error) throw error;
 
       // Hide expired (past-dated) requests even if still marked open.
-      const rows = ((data ?? []) as unknown as PartnerRequestWithAuthor[]).filter((r) =>
-        isRequestActive({ status: r.status, date: r.date }),
-      );
+      const rows = ((data ?? []) as unknown as PartnerRequestWithAuthor[])
+        .map((r) => ({ ...r, author: r.author ?? null }))
+        .filter((r) => isRequestActive({ status: r.status, date: r.date }));
 
       // Attach participant counts (responses) in one extra round-trip.
       const ids = rows.map((r) => r.id);
@@ -53,7 +53,8 @@ export function usePartnerRequest(id: string | undefined) {
         .eq('id', id!)
         .single();
       if (error) throw error;
-      return data as unknown as PartnerRequestWithAuthor;
+      const row = data as unknown as PartnerRequestWithAuthor;
+      return { ...row, author: row.author ?? null };
     },
   });
 }

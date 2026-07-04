@@ -11,3 +11,19 @@ export function openPopup(list: string[], id: string, max: number = MAX_POPUPS):
 export function closePopup(list: string[], id: string): string[] {
   return list.filter((x) => x !== id);
 }
+
+export function hasFreePopupSlot(list: string[], max: number = MAX_POPUPS): boolean {
+  return list.length < max;
+}
+
+/** Build popup stack from unread conversation ids (newest ids first). */
+export function popupListFromConversationIds(
+  ids: string[],
+  max: number = MAX_POPUPS,
+): string[] {
+  let list: string[] = [];
+  for (const id of ids) {
+    list = openPopup(list, id, max);
+  }
+  return list;
+}

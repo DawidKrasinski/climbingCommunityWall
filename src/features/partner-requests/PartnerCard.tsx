@@ -23,6 +23,7 @@ export function PartnerCard({
   const { userId } = useAuth();
   const isMine = request.author_id === userId;
   const grades = gradeRange(request.grade_min, request.grade_max);
+  const author = request.author;
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
@@ -31,16 +32,18 @@ export function PartnerCard({
         onClick={() => navigate(`/requests/${request.id}`)}
       >
         <div className="flex items-center gap-3 min-w-0">
-          <Avatar name={request.author.name} color={request.author.avatar_color} />
+          <Avatar name={author?.name ?? '?'} color={author?.avatar_color ?? '#333'} />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-sm truncate">{request.author.name}</span>
-              {request.author.verified && <Shield size={11} className="text-green-400 flex-shrink-0" />}
+              <span className="font-semibold text-sm truncate">{author?.name ?? '—'}</span>
+              {author?.verified && <Shield size={11} className="text-green-400 flex-shrink-0" />}
             </div>
-            <span className="text-xs text-muted-foreground">{request.author.location}</span>
+            {author?.location && (
+              <span className="text-xs text-muted-foreground">{author.location}</span>
+            )}
           </div>
         </div>
-        <TrustScore score={request.author.trust_score} size="sm" />
+        {author && <TrustScore score={author.trust_score} size="sm" />}
       </button>
 
       {request.title && <p className="text-sm font-semibold text-foreground">{request.title}</p>}

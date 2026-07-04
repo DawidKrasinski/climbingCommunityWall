@@ -1,5 +1,7 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
+import { findSharedConversationId, mergeUserSearchResults } from '@/lib/messaging/searchUsers';
 import type { Conversation, Message, Profile } from '@/lib/supabase/database.types';
 
 export interface ConversationSummary {
@@ -106,4 +108,103 @@ export function useConversationContext(conversationId: string | undefined, userI
       };
     },
   });
+}
+
+export function useMessageUserSearch(userId: string | null, query: string) {
+  const trimmed = query.trim();
+  const { data: conversations = [] } = useConversations(userId);
+
+  const { data: profiles = [], isLoading } = useQuery({
+    queryKey: ['message-user-search', trimmed],
+    enabled: !!userId && trimmed.length >= 2,
+    queryFn: async (): Promise<Profile[]> => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .ilike('name', `%${trimmed}%`)
+        .neq('id', userId!)
+        .eq('banned', false)
+        .limit(20);
+      if (error) throw error;
+      return (data ?? []) as Profile[];
+    },
+  });
+
+  const results = useMemo(
+    () => mergeUserSearchResults(conversations, profiles, trimmed),
+    [conversations, profiles, trimmed],
+  );
+
+  return { results, isSearching: trimmed.length >= 2, isLoading };
+}
+
+/** Open (or reuse) a direct conversation between two users. */
+export async function findOrCreateDirectConversation(
+  userId: string,
+  otherUserId: string,
+): Promise<string> {
+  const { data, error } = await supabase.rpc('get_or_create_direct_conversation', {
+    p_other_user: otherUserId,
+  });
+  if (!error && data) return data as string;
+
+  const rpcMissing =
+    error?.code === 'PGRST202' ||
+    error?.code === '42883' ||
+    error?.message?.includes('get_or_create_direct_conversation');
+
+  if (rpcMissing) {
+    const shared = await findExistingDirectConversation(userId, otherUserId);
+    if (shared) return shared;
+    return createDirectConversationWithoutSelect(userId, otherUserId);
+  }
+
+  if (error) throw error;
+  throw new Error('Failed to open conversation');
+}
+
+async function findExistingDirectConversation(
+  userId: string,
+  otherUserId: string,
+): Promise<string | null> {
+  const { data: myParts, error: myErr } = await supabase
+    .from('conversation_participants')
+    .select('conversation_id')
+    .eq('user_id', userId);
+  if (myErr) throw myErr;
+
+  const myConvIds = (myParts ?? []).map((p) => p.conversation_id);
+  if (myConvIds.length === 0) return null;
+
+  const { data: theirParts, error: theirErr } = await supabase
+    .from('conversation_participants')
+    .select('conversation_id')
+    .eq('user_id', otherUserId)
+    .in('conversation_id', myConvIds);
+  if (theirErr) throw theirErr;
+
+  return findSharedConversationId(myConvIds, (theirParts ?? []).map((p) => p.conversation_id));
+}
+
+async function createDirectConversationWithoutSelect(
+  userId: string,
+  otherUserId: string,
+): Promise<string> {
+  const convId = crypto.randomUUID();
+  const { error: convErr } = await supabase
+    .from('conversations')
+    .insert({ id: convId, created_by: userId });
+  if (convErr) throw convErr;
+
+  const { error: selfErr } = await supabase
+    .from('conversation_participants')
+    .insert({ conversation_id: convId, user_id: userId });
+  if (selfErr) throw selfErr;
+
+  const { error: otherErr } = await supabase
+    .from('conversation_participants')
+    .insert({ conversation_id: convId, user_id: otherUserId });
+  if (otherErr) throw otherErr;
+
+  return convId;
 }

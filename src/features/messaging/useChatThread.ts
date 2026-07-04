@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { sanitizeText, LIMITS } from '@/lib/validation/schemas';
+import { unreadConversationsQueryKey } from './unreadQueries';
 import { MessageOutbox, newClientId } from './outbox';
 import type { Message } from '@/lib/supabase/database.types';
 
@@ -12,10 +14,27 @@ const outbox = new MessageOutbox();
  * read receipts, offline-tolerant + idempotent sending. Shared by the
  * full-screen chat (mobile) and the floating popup (desktop).
  */
-export function useChatThread(conversationId: string | undefined) {
+export function useChatThread(
+  conversationId: string | undefined,
+  options?: { autoMarkRead?: boolean },
+) {
   const { userId } = useAuth();
+  const qc = useQueryClient();
+  const autoMarkRead = options?.autoMarkRead ?? false;
   const [messages, setMessages] = useState<Message[]>([]);
   const sendingRef = useRef(false);
+
+  const markRead = useCallback(async () => {
+    if (!conversationId || !userId) return;
+    const { error } = await supabase
+      .from('conversation_participants')
+      .update({ last_read_at: new Date().toISOString() })
+      .eq('conversation_id', conversationId)
+      .eq('user_id', userId);
+    if (!error) {
+      void qc.invalidateQueries({ queryKey: unreadConversationsQueryKey(userId) });
+    }
+  }, [conversationId, userId, qc]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -58,15 +77,11 @@ export function useChatThread(conversationId: string | undefined) {
     };
   }, [conversationId]);
 
-  // Mark read on open / new messages.
+  // Full-screen chat: mark read while the thread is open.
   useEffect(() => {
-    if (!conversationId || !userId) return;
-    void supabase
-      .from('conversation_participants')
-      .update({ last_read_at: new Date().toISOString() })
-      .eq('conversation_id', conversationId)
-      .eq('user_id', userId);
-  }, [conversationId, userId, messages.length]);
+    if (!autoMarkRead) return;
+    void markRead();
+  }, [autoMarkRead, conversationId, userId, messages.length, markRead]);
 
   async function deliver(clientId: string, body: string) {
     const { error } = await supabase.from('messages').insert({
@@ -75,14 +90,13 @@ export function useChatThread(conversationId: string | undefined) {
       body,
       client_id: clientId,
     });
-    // 23505 = unique violation -> already delivered (retry/double-send).
     if (error && error.code !== '23505') throw error;
   }
 
   async function send(text: string) {
     const body = sanitizeText(text);
     if (!body || body.length > LIMITS.message || !conversationId || !userId) return;
-    if (sendingRef.current) return; // guard against double-click
+    if (sendingRef.current) return;
     sendingRef.current = true;
     const clientId = newClientId();
     try {
@@ -100,7 +114,6 @@ export function useChatThread(conversationId: string | undefined) {
     }
   }
 
-  // Flush queued (offline) messages when connectivity returns.
   useEffect(() => {
     if (!conversationId || !userId) return;
     const flush = () =>
@@ -115,5 +128,5 @@ export function useChatThread(conversationId: string | undefined) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, userId]);
 
-  return { messages, send, userId };
+  return { messages, send, userId, markRead };
 }
