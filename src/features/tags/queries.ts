@@ -59,6 +59,7 @@ export function useRespondTagInvite() {
       qc.invalidateQueries({ queryKey: ['tag-invites'] });
       qc.invalidateQueries({ queryKey: ['pending-sessions'] });
       qc.invalidateQueries({ queryKey: ['notifications'] });
+      qc.invalidateQueries({ queryKey: ['notifications-unread-count'] });
     },
   });
 }

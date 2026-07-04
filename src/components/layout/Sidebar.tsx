@@ -1,18 +1,21 @@
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { TrendingUp, MapPin, Plus, Bell, User, Mountain } from 'lucide-react';
+import { CountBadge } from '@/components/shared/CountBadge';
+import { useUnreadNotifications } from '@/features/notifications/useUnreadNotifications';
 
 export function Sidebar({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const unreadAlerts = useUnreadNotifications();
 
   // Messages are intentionally omitted here: on desktop the persistent right
   // rail (MessagesRail) handles conversations, so a nav item would be redundant.
-  const items = [
+  const items: { to: string; icon: React.ReactNode; label: string; badge?: number }[] = [
     { to: '/feed', icon: <TrendingUp size={20} />, label: t('nav.feed') },
     { to: '/map', icon: <MapPin size={20} />, label: t('nav.map') },
-    { to: '/notifications', icon: <Bell size={20} />, label: t('nav.alerts') },
+    { to: '/notifications', icon: <Bell size={20} />, label: t('nav.alerts'), badge: unreadAlerts },
     { to: '/profile', icon: <User size={20} />, label: t('nav.profile') },
   ];
 
@@ -36,6 +39,7 @@ export function Sidebar({ onCreate }: { onCreate: () => void }) {
       <nav className="flex flex-col gap-1">
         {items.map((item) => {
           const active = pathname === item.to || pathname.startsWith(item.to + '/');
+          const badge = item.badge ?? 0;
           return (
             <button
               key={item.to}
@@ -46,7 +50,10 @@ export function Sidebar({ onCreate }: { onCreate: () => void }) {
                 color: active ? '#f07030' : 'var(--muted-foreground)',
               }}
             >
-              {item.icon}
+              <div className="relative flex-shrink-0">
+                {item.icon}
+                <CountBadge count={badge} />
+              </div>
               <span>{item.label}</span>
             </button>
           );
