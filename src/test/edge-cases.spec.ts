@@ -55,16 +55,12 @@ describe('edge: stress & huge payloads', () => {
     ).toBe(false);
   });
 
-  it('trust score stays bounded under spam-scale activity', () => {
+  it('review score stays bounded under spam-scale activity', () => {
     const score = computeTrustScore({
       reviewCount: 1e9,
       avgRating: 5,
-      confirmedClimbs: 1e9,
-      contributions: 1e9,
-      certifications: 1e9,
-      accountAgeDays: 1e9,
     });
-    expect(score).toBeLessThanOrEqual(100);
+    expect(score).toBeLessThanOrEqual(50);
     expect(score).toBeGreaterThanOrEqual(0);
   });
 });

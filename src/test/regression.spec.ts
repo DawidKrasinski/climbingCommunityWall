@@ -41,18 +41,14 @@ describe('regression', () => {
   });
 
   // BUG: trust score could be corrupted by NaN/Infinity/negative inputs.
-  it('BUG-003: trust score is bounded & sanitized against bad inputs', () => {
+  it('BUG-003: review score is bounded & sanitized against bad inputs', () => {
     const score = computeTrustScore({
       reviewCount: Number.NaN,
       avgRating: Number.POSITIVE_INFINITY,
-      confirmedClimbs: -10,
-      contributions: Number.NaN,
-      certifications: -1,
-      accountAgeDays: -5,
     });
     expect(Number.isFinite(score)).toBe(true);
     expect(score).toBeGreaterThanOrEqual(0);
-    expect(score).toBeLessThanOrEqual(100);
+    expect(score).toBeLessThanOrEqual(50);
   });
 
   // BUG: avgRating contributed to trust even with zero reviews (phantom score).
@@ -61,10 +57,6 @@ describe('regression', () => {
       computeTrustScore({
         reviewCount: 0,
         avgRating: 5,
-        confirmedClimbs: 0,
-        contributions: 0,
-        certifications: 0,
-        accountAgeDays: 0,
       }),
     ).toBe(0);
   });
