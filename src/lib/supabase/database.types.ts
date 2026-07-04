@@ -179,6 +179,22 @@ export type Post = {
   created_at: string;
 };
 
+export type FeedHelpful = {
+  target_type: 'post' | 'session' | 'training' | 'event';
+  target_id: string;
+  user_id: string;
+  created_at: string;
+};
+
+export type FeedComment = {
+  id: string;
+  target_type: 'post' | 'session' | 'training' | 'event';
+  target_id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+};
+
 export type TrainingSession = {
   id: string;
   user_id: string;
@@ -302,6 +318,7 @@ export type AppNotification = {
   actor_id: string | null;
   body: string | null;
   link: string | null;
+  target_label: string | null;
   read: boolean;
   created_at: string;
 };
@@ -336,6 +353,8 @@ export type Database = {
       blocks: TableDef<Block>;
       reports: TableDef<Report>;
       posts: TableDef<Post>;
+      feed_helpful: TableDef<FeedHelpful>;
+      feed_comments: TableDef<FeedComment>;
       training_sessions: TableDef<TrainingSession>;
       events: TableDef<Event>;
     };
@@ -343,6 +362,10 @@ export type Database = {
     Functions: {
       join_partner_request: {
         Args: { p_request: string };
+        Returns: string;
+      };
+      get_or_create_direct_conversation: {
+        Args: { p_other_user: string };
         Returns: string;
       };
       recompute_trust_score: {

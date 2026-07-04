@@ -7,15 +7,16 @@ import { LandingPage } from '@/features/auth/LandingPage';
 import { AuthScreen } from '@/features/auth/AuthScreen';
 import { OnboardingScreen } from '@/features/auth/OnboardingScreen';
 import { FeedScreen } from '@/features/feed/FeedScreen';
+import { FeedPostScreen } from '@/features/feed/FeedPostScreen';
 import { MapScreen } from '@/features/atlas/MapScreen';
 import { MessagesScreen } from '@/features/messaging/MessagesScreen';
-import { ChatScreen } from '@/features/messaging/ChatScreen';
+import { ChatRouteScreen } from '@/features/messaging/ChatRouteScreen';
 import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
 import { ProfileScreen } from '@/features/profile/ProfileScreen';
 import { CreatePartnerRequestScreen } from '@/features/partner-requests/CreatePartnerRequestScreen';
 import { RequestDetailScreen } from '@/features/partner-requests/RequestDetailScreen';
 import { LogClimbScreen } from '@/features/climbs/LogClimbScreen';
-import { CreateReviewScreen } from '@/features/reviews/CreateReviewScreen';
+import { CreateReviewScreen, EditReviewScreen } from '@/features/reviews/CreateReviewScreen';
 import {
   CreatePostScreen,
   CreateRockScreen,
@@ -38,10 +39,11 @@ export function AppRoutes() {
           <Route path="/onboarding" element={<OnboardingScreen />} />
           <Route path="/requests/new" element={<RequireAuth><CreatePartnerRequestScreen /></RequireAuth>} />
           <Route path="/requests/:id" element={<RequireAuth><RequestDetailScreen /></RequireAuth>} />
-          <Route path="/messages/:id" element={<RequireAuth><ChatScreen /></RequireAuth>} />
+          <Route path="/messages/:id" element={<RequireAuth><ChatRouteScreen /></RequireAuth>} />
           <Route path="/climbs/new" element={<RequireAuth><LogClimbScreen /></RequireAuth>} />
           <Route path="/sessions/new" element={<RequireAuth><LogClimbScreen /></RequireAuth>} />
           <Route path="/reviews/new/:userId" element={<RequireAuth><CreateReviewScreen /></RequireAuth>} />
+          <Route path="/reviews/edit/:reviewId" element={<RequireAuth><EditReviewScreen /></RequireAuth>} />
           <Route path="/posts/new" element={<RequireAuth><CreatePostScreen /></RequireAuth>} />
           <Route path="/rocks/new" element={<RequireAuth><CreateRockScreen /></RequireAuth>} />
           <Route path="/routes/new" element={<RequireAuth><CreateRouteScreen /></RequireAuth>} />
@@ -54,6 +56,7 @@ export function AppRoutes() {
         {/* Main app: bottom nav on mobile, sidebar + messages rail on desktop */}
         <Route element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route path="/feed" element={<FeedScreen />} />
+          <Route path="/feed/:kind/:id" element={<FeedPostScreen />} />
           <Route path="/map" element={<MapScreen />} />
           <Route path="/messages" element={<MessagesScreen />} />
           <Route path="/notifications" element={<NotificationsScreen />} />

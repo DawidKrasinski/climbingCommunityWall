@@ -2,11 +2,14 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Mountain, Bell, Users, Sparkles } from 'lucide-react';
+import { Mountain, Bell, Users, Sparkles, Search } from 'lucide-react';
 import { Spinner, EmptyState } from '@/components/shared/EmptyState';
 import { PartnerCard } from '@/features/partner-requests/PartnerCard';
 import { SocialFeedCard } from '@/features/feed/SocialFeedCard';
 import { useSocialFeed } from '@/features/feed/socialQueries';
+import { useFeedEngagement, useFriendIds } from '@/features/feed/engagementQueries';
+import { toFeedSearchable } from '@/features/feed/feedHelpers';
+import { friendIdSet, sortFeedItems, sortPartnersByContactHistory } from '@/lib/feed';
 import {
   usePartnerRequests,
   useJoinPartnerRequest,
@@ -14,32 +17,68 @@ import {
 } from '@/features/partner-requests/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useChatPopups } from '@/features/messaging/ChatPopupContext';
+import { CountBadge } from '@/components/shared/CountBadge';
+import { useUnreadNotifications } from '@/features/notifications/useUnreadNotifications';
 import type { ClimbingType } from '@/lib/supabase/database.types';
 
 const TYPE_FILTERS: (ClimbingType | 'all')[] = ['all', 'sport', 'boulder', 'trad', 'indoor'];
 
+type FeedTab = 'partners' | 'community' | 'friends';
+
 export function FeedScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { userId } = useAuth();
   const { data: partnerData, isLoading: partnersLoading } = usePartnerRequests();
   const { data: socialData, isLoading: socialLoading } = useSocialFeed();
+  const { data: friendIds = [] } = useFriendIds(userId);
+  const { data: engagementMap } = useFeedEngagement(socialData ?? [], userId);
   const join = useJoinPartnerRequest();
   const { openConversation } = useChatPopups();
+  const unreadAlerts = useUnreadNotifications();
 
-  const [tab, setTab] = useState<'social' | 'partners'>('social');
-  const [scope, setScope] = useState<'partners' | 'local' | 'global'>('partners');
+  const [tab, setTab] = useState<FeedTab>('partners');
   const [type, setType] = useState<ClimbingType | 'all'>('all');
+  const [search, setSearch] = useState('');
 
   const filteredPartners = useMemo(() => {
     let rows = partnerData ?? [];
     if (type !== 'all') rows = rows.filter((r) => r.climbing_type === type);
-    if (scope === 'local' && profile?.location) {
-      const city = profile.location.split(',')[0].trim().toLowerCase();
-      rows = rows.filter((r) => (r.location_text ?? '').toLowerCase().includes(city));
+    return sortPartnersByContactHistory(rows, friendIdSet(friendIds));
+  }, [partnerData, type, friendIds]);
+
+  const socialFeedItems = useMemo(() => {
+    const items = socialData ?? [];
+    const enriched = items.map((item) => {
+      const engagement = engagementMap?.get(`${item.kind}:${item.id}`) ?? {
+        helpfulCount: 0,
+        commentCount: 0,
+        userHelpful: false,
+      };
+      return { item, searchable: toFeedSearchable(item, engagement) };
+    });
+
+    let rows = enriched;
+    if (tab === 'friends') {
+      const friends = friendIdSet(friendIds);
+      rows = enriched.filter(
+        (row) => row.searchable.authorId != null && friends.has(row.searchable.authorId),
+      );
     }
-    return rows;
-  }, [partnerData, type, scope, profile?.location]);
+
+    const sorted = sortFeedItems(
+      rows.map((r) => r.searchable),
+      search,
+    );
+    const order = new Map(sorted.map((s, i) => [`${s.kind}:${s.id}`, i]));
+    return [...rows]
+      .sort((a, b) => {
+        const ka = `${a.item.kind}:${a.item.id}`;
+        const kb = `${b.item.kind}:${b.item.id}`;
+        return (order.get(ka) ?? 999) - (order.get(kb) ?? 999);
+      })
+      .map((r) => r.item);
+  }, [socialData, tab, friendIds, search, engagementMap]);
 
   async function handleJoin(r: PartnerRequestWithAuthor) {
     try {
@@ -50,9 +89,17 @@ export function FeedScreen() {
     }
   }
 
+  const showSearch = tab === 'community' || tab === 'friends';
+
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full min-h-0">
       <div className="px-4 pt-5 pb-2 flex-shrink-0">
+        <h1
+          className="hidden lg:block font-bold text-xl mb-4"
+          style={{ fontFamily: 'Barlow Condensed, sans-serif' }}
+        >
+          {t('nav.feed')}
+        </h1>
         <div className="flex items-center justify-between mb-4 lg:hidden">
           <div className="flex items-center gap-2">
             <div
@@ -70,14 +117,16 @@ export function FeedScreen() {
           </div>
           <button
             onClick={() => navigate('/notifications')}
-            className="w-9 h-9 rounded-full bg-muted flex items-center justify-center"
+            className="relative w-9 h-9 rounded-full bg-muted flex items-center justify-center"
+            aria-label={t('nav.alerts')}
           >
             <Bell size={15} className="text-muted-foreground" />
+            <CountBadge count={unreadAlerts} />
           </button>
         </div>
 
-        <div className="flex gap-2 mb-3">
-          {(['social', 'partners'] as const).map((mode) => (
+        <div className="flex gap-1.5 mb-3">
+          {(['partners', 'community', 'friends'] as const).map((mode) => (
             <button
               key={mode}
               type="button"
@@ -94,27 +143,24 @@ export function FeedScreen() {
           ))}
         </div>
 
+        {showSearch && (
+          <div className="relative mb-3">
+            <Search
+              size={13}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('feed.searchPlaceholder')}
+              className="w-full pl-9 pr-4 py-2 rounded-xl bg-muted text-sm text-foreground placeholder:text-muted-foreground border border-border outline-none focus:border-primary/50"
+            />
+          </div>
+        )}
+
         {tab === 'partners' && (
           <>
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-              {(['partners', 'local', 'global'] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setScope(f)}
-                  className="flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors"
-                  style={
-                    scope === f
-                      ? { background: 'rgba(240,112,48,0.15)', color: '#f07030', border: '1px solid rgba(240,112,48,0.35)' }
-                      : { background: 'var(--muted)', color: 'var(--muted-foreground)' }
-                  }
-                >
-                  {t(`feed.filters.${f}`)}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex gap-1.5 overflow-x-auto pb-0.5 mt-2.5 scrollbar-hide">
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide">
               {TYPE_FILTERS.map((tp) => (
                 <button
                   key={tp}
@@ -136,14 +182,44 @@ export function FeedScreen() {
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 space-y-3 pb-6">
-        {tab === 'social' ? (
-          socialLoading ? (
+        {tab === 'partners' ? (
+          partnersLoading ? (
             <Spinner label={t('common.loading')} />
-          ) : (socialData ?? []).length === 0 ? (
+          ) : filteredPartners.length === 0 ? (
             <EmptyState
-              icon={<Sparkles size={22} />}
-              title={t('feed.social.empty')}
+              icon={<Users size={22} />}
+              title={t('feed.empty')}
               action={
+                <button
+                  type="button"
+                  onClick={() => navigate('/requests/new')}
+                  className="mt-1 px-4 py-2 rounded-xl text-sm font-semibold text-white"
+                  style={{ background: 'linear-gradient(135deg,#f07030,#d95e20)' }}
+                >
+                  {t('partner.create.title')}
+                </button>
+              }
+            />
+          ) : (
+            <>
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  {t('feed.lookingForPartner')} · {t('feed.requestCount', { count: filteredPartners.length })}
+                </span>
+              </div>
+              {filteredPartners.map((r) => (
+                <PartnerCard key={r.id} request={r} onJoin={handleJoin} joining={join.isPending} />
+              ))}
+            </>
+          )
+        ) : socialLoading ? (
+          <Spinner label={t('common.loading')} />
+        ) : socialFeedItems.length === 0 ? (
+          <EmptyState
+            icon={<Sparkles size={22} />}
+            title={tab === 'friends' ? t('feed.social.emptyFriends') : t('feed.social.empty')}
+            action={
+              tab === 'friends' ? undefined : (
                 <button
                   type="button"
                   onClick={() => navigate('/sessions/new')}
@@ -152,39 +228,17 @@ export function FeedScreen() {
                 >
                   {t('create.session')}
                 </button>
-              }
-            />
-          ) : (
-            (socialData ?? []).map((item) => <SocialFeedCard key={`${item.kind}-${item.id}`} item={item} />)
-          )
-        ) : partnersLoading ? (
-          <Spinner label={t('common.loading')} />
-        ) : filteredPartners.length === 0 ? (
-          <EmptyState
-            icon={<Users size={22} />}
-            title={t('feed.empty')}
-            action={
-              <button
-                type="button"
-                onClick={() => navigate('/requests/new')}
-                className="mt-1 px-4 py-2 rounded-xl text-sm font-semibold text-white"
-                style={{ background: 'linear-gradient(135deg,#f07030,#d95e20)' }}
-              >
-                {t('partner.create.title')}
-              </button>
+              )
             }
           />
         ) : (
-          <>
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                {t('feed.lookingForPartner')} · {t('feed.requestCount', { count: filteredPartners.length })}
-              </span>
-            </div>
-            {filteredPartners.map((r) => (
-              <PartnerCard key={r.id} request={r} onJoin={handleJoin} joining={join.isPending} />
-            ))}
-          </>
+          socialFeedItems.map((item) => (
+            <SocialFeedCard
+              key={`${item.kind}-${item.id}`}
+              item={item}
+              engagementMap={engagementMap}
+            />
+          ))
         )}
       </div>
     </div>
