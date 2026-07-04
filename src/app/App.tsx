@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { MissingConfig } from '@/components/layout/MissingConfig';
 import { ChatPopupProvider } from '@/features/messaging/ChatPopupContext';
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { AppRoutes } from './AppRoutes';
 
 export default function App() {
@@ -21,15 +22,17 @@ export default function App() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <ChatPopupProvider>
-            <AppRoutes />
-          </ChatPopupProvider>
-          <Toaster position="top-center" theme="dark" />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <ChatPopupProvider>
+              <AppRoutes />
+            </ChatPopupProvider>
+            <Toaster position="top-center" theme="dark" />
+          </BrowserRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
