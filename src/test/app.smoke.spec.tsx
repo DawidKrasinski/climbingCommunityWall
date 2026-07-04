@@ -28,7 +28,7 @@ vi.mock('@/lib/supabase/client', () => {
     grades: { sport: '7a', boulder: 'V6' },
     experience_level: 'advanced',
     verified: true,
-    trust_score: 72,
+    trust_score: 45,
     preferred_language: 'en',
     onboarded: true,
     role: 'user',
@@ -155,7 +155,7 @@ describe('app smoke: authenticated routes render', () => {
 
   it('renders the Feed', async () => {
     renderAt('/feed');
-    expect(await screen.findByText('ClimbingCommunityWall')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Partners' })).toBeInTheDocument();
   });
 
   it('renders the Map / Atlas', async () => {
@@ -190,9 +190,21 @@ describe('app smoke: authenticated routes render', () => {
     expect(await screen.findByText('competition')).toBeInTheDocument();
   });
 
+  it('renders the Messages screen on mobile', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })) as unknown as typeof window.matchMedia;
+
+    renderAt('/messages');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Messages' })).toBeInTheDocument();
+  });
+
   it('redirects unknown routes via catch-all (authed user lands on Feed)', async () => {
     renderAt('/this-route-does-not-exist');
-    // catch-all -> "/" -> RedirectIfAuthed sends an onboarded user to /feed.
-    expect(await screen.findByText('ClimbingCommunityWall')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Partners' })).toBeInTheDocument();
   });
 });

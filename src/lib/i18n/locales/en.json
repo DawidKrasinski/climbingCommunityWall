@@ -90,15 +90,27 @@
     "requestCount_other": "{{count}} open requests",
     "communityActivity": "Community activity",
     "empty": "No partner requests yet. Be the first to post one.",
+    "postDetail": "Post",
+    "postNotFound": "This post is no longer available.",
     "tabs": {
-      "social": "Community",
-      "partners": "Partners"
+      "partners": "Partners",
+      "community": "Community",
+      "friends": "Friends",
+      "social": "Community"
     },
+    "searchPlaceholder": "Search posts, people, places…",
     "social": {
       "post": "Post",
       "session": "Climb session",
+      "training": "Training",
       "event": "Event",
-      "empty": "No activity yet. Log a session or share a post."
+      "empty": "No activity yet. Log a session or share a post.",
+      "emptyFriends": "Your friends haven't posted yet. Message someone to connect.",
+      "loadError": "Couldn't load the feed. Try refreshing the page.",
+      "helpful": "Helpful",
+      "comment": "Comment",
+      "commentPlaceholder": "Write a comment…",
+      "noComments": "No comments yet"
     },
     "filters": {
       "partners": "Partner Requests",
@@ -151,15 +163,21 @@
     "title": "Messages",
     "empty": "No conversations yet. Join a partner request to start one.",
     "deskHint": "Pick a conversation on the right to open a chat.",
+    "searchPlaceholder": "Search users…",
+    "searchFromChats": "Your chats",
+    "searchOtherUsers": "Users",
+    "searchEmpty": "No results",
+    "searchOpenError": "Could not open the conversation",
     "placeholder": "Write a message…",
+    "alertOpen": "Open",
     "activeNow": "Active now",
     "replyingTo": "Replying to",
     "logClimb": "Log climb together",
     "quick": {
-      "interested": "I'm interested!",
-      "grade": "What grade?",
-      "gear": "I have gear",
-      "when": "When exactly?"
+      "hello": "Hi!",
+      "howAreYou": "How are you?",
+      "climb": "Got time to climb?",
+      "niceToMeet": "Nice to meet you!"
     }
   },
   "climb": {
@@ -203,7 +221,12 @@
     "comment": "Comment",
     "commentPlaceholder": "Optional written feedback",
     "submit": "Submit review",
+    "update": "Save changes",
     "success": "Review submitted",
+    "updateSuccess": "Review updated",
+    "editTitle": "Edit review",
+    "editDeniedTitle": "Cannot edit",
+    "editDeniedBody": "You can only edit reviews you wrote.",
     "gatedTitle": "Not available yet",
     "gatedBody": "You can review {{name}} after a confirmed climb together.",
     "tagOptions": {
@@ -216,28 +239,40 @@
     }
   },
   "profile": {
-    "trustScore": "Trust Score",
+    "reviewScore": "Rating",
+    "reviewScoreHint": "Based on {{count}} reviews",
+    "reviewScoreEmpty": "No reviews yet — rating appears after the first review.",
     "stats": {
       "climbs": "Climbs",
       "partners": "Partners",
       "reviews": "Reviews",
-      "routes": "Routes"
+      "memberSince": "Joined"
+    },
+    "statsTab": {
+      "empty": "Detailed statistics coming soon."
     },
     "tabs": {
-      "stats": "Stats",
+      "profile": "Profile",
       "reviews": "Reviews",
-      "certs": "Certifications",
-      "history": "History"
+      "stats": "Statistics",
+      "certs": "Certifications"
     },
     "partnerReputation": "Partner reputation",
     "noReviews": "No reviews yet.",
     "noCerts": "No certifications yet.",
+    "activity": {
+      "empty": "No profile activity yet.",
+      "route": "Atlas route",
+      "partnerRequest": "Partner request"
+    },
     "noHistory": "No climbing history yet.",
     "language": "Language",
-    "leaveReview": "Leave a review"
+    "leaveReview": "Leave a review",
+    "editReview": "Edit review"
   },
   "map": {
     "title": "Climbing Atlas",
+    "unavailable": "This section is not available yet. The climbing atlas will be here soon.",
     "subtitle": "Rocks on Google Maps — tap a pin to see routes.",
     "filter": "Filter",
     "search": "Search a rock or route…",
@@ -271,7 +306,21 @@
     "new": "New · {{count}}",
     "earlier": "Earlier",
     "empty": "You're all caught up.",
-    "ago": "{{time}} ago"
+    "ago": "{{time}} ago",
+    "feed": {
+      "helpful": "marked your post{{title}} as helpful",
+      "comment": "commented on your post{{title}}"
+    },
+    "review": {
+      "received": "left you a review"
+    },
+    "group": {
+      "actorsTwo": "{{first}} and {{second}}",
+      "actorsOther": "{{first}}, {{second}} and {{others}} other",
+      "actorsOthers": "{{first}}, {{second}} and {{others}} others",
+      "messagesCount": "sent you {{count}} messages",
+      "messageOne": "sent you a message"
+    }
   },
   "create": {
     "title": "What do you want to add?",

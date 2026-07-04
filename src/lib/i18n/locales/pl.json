@@ -91,15 +91,27 @@
     "requestCount_many": "{{count}} ogłoszeń",
     "communityActivity": "Aktywność społeczności",
     "empty": "Brak ogłoszeń. Dodaj pierwsze.",
+    "postDetail": "Post",
+    "postNotFound": "Ten wpis nie jest już dostępny.",
     "tabs": {
-      "social": "Społeczność",
-      "partners": "Partnerzy"
+      "partners": "Partnerzy",
+      "community": "Społeczność",
+      "friends": "Znajomi",
+      "social": "Społeczność"
     },
+    "searchPlaceholder": "Szukaj postów, osób, miejsc…",
     "social": {
       "post": "Post",
       "session": "Sesja wspinaczkowa",
+      "training": "Trening",
       "event": "Wydarzenie",
-      "empty": "Brak aktywności. Zapisz sesję lub dodaj post."
+      "empty": "Brak aktywności. Zapisz sesję lub dodaj post.",
+      "emptyFriends": "Znajomi jeszcze nic nie opublikowali. Napisz do kogoś, by pojawił się tutaj.",
+      "loadError": "Nie udało się załadować feedu. Odśwież stronę.",
+      "helpful": "Pomocne",
+      "comment": "Komentuj",
+      "commentPlaceholder": "Napisz komentarz…",
+      "noComments": "Brak komentarzy"
     },
     "filters": {
       "partners": "Szukam partnera",
@@ -153,15 +165,21 @@
     "title": "Wiadomości",
     "empty": "Brak rozmów. Dołącz do ogłoszenia, by rozpocząć.",
     "deskHint": "Wybierz rozmowę po prawej, aby otworzyć czat.",
+    "searchPlaceholder": "Szukaj użytkowników…",
+    "searchFromChats": "Twoje rozmowy",
+    "searchOtherUsers": "Użytkownicy",
+    "searchEmpty": "Brak wyników",
+    "searchOpenError": "Nie udało się otworzyć rozmowy",
     "placeholder": "Napisz wiadomość…",
+    "alertOpen": "Otwórz",
     "activeNow": "Aktywny teraz",
     "replyingTo": "Odpowiedź na",
     "logClimb": "Zapisz wspólną wspinaczkę",
     "quick": {
-      "interested": "Jestem zainteresowany!",
-      "grade": "Jaki poziom?",
-      "gear": "Mam sprzęt",
-      "when": "Kiedy dokładnie?"
+      "hello": "Cześć!",
+      "howAreYou": "Co u Ciebie?",
+      "climb": "Masz czas na wspinanie?",
+      "niceToMeet": "Miło Cię poznać!"
     }
   },
   "climb": {
@@ -205,7 +223,12 @@
     "comment": "Komentarz",
     "commentPlaceholder": "Opcjonalna pisemna opinia",
     "submit": "Wyślij opinię",
+    "update": "Zapisz zmiany",
     "success": "Opinia wysłana",
+    "updateSuccess": "Opinia zaktualizowana",
+    "editTitle": "Edytuj opinię",
+    "editDeniedTitle": "Brak dostępu",
+    "editDeniedBody": "Możesz edytować tylko własne opinie.",
     "gatedTitle": "Jeszcze niedostępne",
     "gatedBody": "Możesz ocenić {{name}} po potwierdzonej wspólnej wspinaczce.",
     "tagOptions": {
@@ -218,28 +241,40 @@
     }
   },
   "profile": {
-    "trustScore": "Trust Score",
+    "reviewScore": "Ocena",
+    "reviewScoreHint": "Na podstawie {{count}} opinii",
+    "reviewScoreEmpty": "Brak opinii — ocena pojawi się po pierwszej recenzji.",
     "stats": {
       "climbs": "Wspinaczek",
       "partners": "Partnerów",
       "reviews": "Ocen",
-      "routes": "Dróg"
+      "memberSince": "Konto od"
+    },
+    "statsTab": {
+      "empty": "Szczegółowe statystyki wkrótce."
     },
     "tabs": {
-      "stats": "Statystyki",
+      "profile": "Profil",
       "reviews": "Opinie",
-      "certs": "Certyfikaty",
-      "history": "Historia"
+      "stats": "Statystyki",
+      "certs": "Certyfikaty"
     },
     "partnerReputation": "Reputacja partnerska",
     "noReviews": "Brak opinii.",
     "noCerts": "Brak certyfikatów.",
+    "activity": {
+      "empty": "Brak aktywności na profilu.",
+      "route": "Droga w atlasie",
+      "partnerRequest": "Ogłoszenie partnerskie"
+    },
     "noHistory": "Brak historii wspinaczkowej.",
     "language": "Język",
-    "leaveReview": "Wystaw opinię"
+    "leaveReview": "Wystaw opinię",
+    "editReview": "Edytuj opinię"
   },
   "map": {
     "title": "Atlas Wspinaczkowy",
+    "unavailable": "Ta sekcja jest jeszcze niedostępna. Wkrótce pojawi się tutaj atlas wspinaczkowy.",
     "subtitle": "Skały na mapie Google — wybierz pin, zobacz drogi.",
     "filter": "Filtruj",
     "search": "Szukaj skały lub drogi…",
@@ -273,7 +308,20 @@
     "new": "Nowe · {{count}}",
     "earlier": "Wcześniejsze",
     "empty": "Wszystko na bieżąco.",
-    "ago": "{{time}} temu"
+    "ago": "{{time}} temu",
+    "feed": {
+      "helpful": "oznaczyła Twój post{{title}} jako pomocne",
+      "comment": "skomentowała Twój post{{title}}"
+    },
+    "review": {
+      "received": "wystawiła Ci opinię"
+    },
+    "group": {
+      "actorsTwo": "{{first}} i {{second}}",
+      "actorsOthers": "{{first}}, {{second}} i {{others}} innych",
+      "messagesCount": "wysłała {{count}} wiadomości",
+      "messageOne": "wysłała wiadomość"
+    }
   },
   "create": {
     "title": "Co chcesz dodać?",

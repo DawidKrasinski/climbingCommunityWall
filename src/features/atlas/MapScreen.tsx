@@ -1,3 +1,23 @@
+import { useTranslation } from 'react-i18next';
+import { MapPin } from 'lucide-react';
+import { EmptyState } from '@/components/shared/EmptyState';
+
+export function MapScreen() {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="px-4 pt-5 pb-3 flex-shrink-0">
+        <h1 className="font-bold text-xl" style={{ fontFamily: 'Barlow Condensed, sans-serif' }}>
+          {t('map.title')}
+        </h1>
+      </div>
+      <EmptyState icon={<MapPin size={22} />} title={t('map.unavailable')} />
+    </div>
+  );
+}
+
+/*
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -205,3 +225,4 @@ export function MapScreen() {
     </div>
   );
 }
+*/

@@ -1,4 +1,5 @@
 import { parseFeedItemPath } from '@/lib/feed/deepLink';
+import { isReviewNotification, reviewNotificationLines } from './reviewNotification';
 
 export const FEED_ENGAGEMENT_TYPES = ['reaction', 'comment'] as const;
 
@@ -36,6 +37,10 @@ export function feedNotificationLines(
   notification: FeedNotificationInput,
   t: (key: string, opts?: Record<string, string>) => string,
 ): FeedNotificationLines {
+  if (isReviewNotification(notification.type)) {
+    return reviewNotificationLines(notification, t);
+  }
+
   if (!isFeedEngagementNotification(notification.type, notification.link)) {
     return {
       actorName: notification.actor?.name ?? null,
