@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { MapPin, Shield, Award, CheckCircle, Star, ArrowLeft } from 'lucide-react';
+import { MapPin, Shield, Award, Star, ArrowLeft } from 'lucide-react';
 import { Avatar } from '@/components/shared/Avatar';
 import { TrustScore } from '@/components/shared/TrustScore';
 import { Stars } from '@/components/shared/Stars';
@@ -12,8 +12,9 @@ import { useReviewsFor, useReviewEligibility } from '@/features/reviews/queries'
 import { formatMemberSince } from '@/lib/format';
 import { ProfileActivityList } from './ProfileActivityList';
 import { ProfileReviewSummary } from './ProfileReviewSummary';
+import { ProfileExperienceCard } from './ProfileExperienceCard';
 
-type Tab = 'profile' | 'reviews' | 'stats' | 'certs';
+type Tab = 'profile' | 'reviews' | 'stats' | 'experience';
 
 export function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -34,8 +35,9 @@ export function ProfileScreen() {
 
   useEffect(() => {
     const requested = searchParams.get('tab');
-    if (requested === 'profile' || requested === 'reviews' || requested === 'stats' || requested === 'certs') {
-      setTab(requested);
+    const tabKey = requested === 'certs' ? 'experience' : requested;
+    if (tabKey === 'profile' || tabKey === 'reviews' || tabKey === 'stats' || tabKey === 'experience') {
+      setTab(tabKey);
     }
   }, [searchParams]);
 
@@ -130,7 +132,7 @@ export function ProfileScreen() {
       </div>
 
       <div className="flex border-b border-border bg-card">
-        {(['profile', 'reviews', 'stats', 'certs'] as const).map((tb) => (
+        {(['profile', 'reviews', 'stats', 'experience'] as const).map((tb) => (
           <button
             key={tb}
             onClick={() => setTab(tb)}
@@ -191,17 +193,11 @@ export function ProfileScreen() {
           <EmptyState icon={<Star size={20} />} title={t('profile.statsTab.empty')} />
         )}
 
-        {tab === 'certs' &&
+        {tab === 'experience' &&
           (certs && certs.length > 0 ? (
-            certs.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-sm">
-                <Award size={18} className="text-yellow-400 flex-shrink-0" />
-                <span className="text-sm font-medium flex-1">{c.title}</span>
-                {c.verification === 'verified' && <CheckCircle size={14} className="text-green-400" />}
-              </div>
-            ))
+            certs.map((c) => <ProfileExperienceCard key={c.id} credential={c} locale={i18n.language} />)
           ) : (
-            <EmptyState icon={<Award size={20} />} title={t('profile.noCerts')} />
+            <EmptyState icon={<Award size={20} />} title={t('profile.experience.empty')} />
           ))}
       </div>
     </div>
