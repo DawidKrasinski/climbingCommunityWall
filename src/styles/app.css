@@ -1,0 +1,28 @@
+@layer components {
+  .input {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--muted);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    outline: none;
+    font-size: 0.875rem;
+  }
+  .input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .input:focus {
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
