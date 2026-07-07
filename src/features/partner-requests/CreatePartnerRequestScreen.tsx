@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ArrowLeft, Eye, Save } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useChatPopups } from '@/features/messaging/ChatPopupContext';
 import { MediaUploadField } from '@/components/media/MediaUploadField';
 import { prepareEntityMediaPaths } from '@/lib/prepareEntityMedia';
 import { useCreatePartnerRequest } from './queries';
@@ -45,6 +46,7 @@ export function CreatePartnerRequestScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { userId } = useAuth();
+  const { openConversation } = useChatPopups();
   const create = useCreatePartnerRequest();
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
 
@@ -90,10 +92,13 @@ export function CreatePartnerRequestScreen() {
     }
 
     try {
-      const id = await create.mutateAsync({ author_id: userId, ...parsed.data });
+      const result = await create.mutateAsync({ author_id: userId, ...parsed.data });
       localStorage.removeItem(DRAFT_KEY);
       toast.success(t('partner.create.success'));
-      navigate(`/requests/${id}`);
+      if (result.group_conversation_id) {
+        openConversation(result.group_conversation_id);
+      }
+      navigate('/feed');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Error');
     }

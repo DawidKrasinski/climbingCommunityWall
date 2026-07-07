@@ -145,9 +145,18 @@ export function messageBubbleMarginTop(
   messages: readonly ChatMessageLike[],
   index: number,
   groupWindowMs = MESSAGE_TIME_GROUP_MS,
-): 'mt-3' | 'mt-1.5' | '' {
+): 'mt-2' | 'mt-1' | '' {
   if (index === 0) return '';
-  return isGroupedWithPrevious(messages, index, groupWindowMs) ? 'mt-1.5' : 'mt-3';
+  return isGroupedWithPrevious(messages, index, groupWindowMs) ? 'mt-1' : 'mt-2';
+}
+
+/** Avatar appears beside the last bubble in a same-sender burst (group chats). */
+export function messageShowsAvatar(
+  messages: readonly ChatMessageLike[],
+  index: number,
+  groupWindowMs = MESSAGE_TIME_GROUP_MS,
+): boolean {
+  return !isGroupedWithNext(messages, index, groupWindowMs);
 }
 
 /** Whether the timestamp should be visible by default under this bubble. */

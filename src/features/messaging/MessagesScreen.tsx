@@ -51,7 +51,7 @@ export function MessagesScreen() {
           ) : !data || data.length === 0 ? (
             <EmptyState icon={<MessageCircle size={22} />} title={t('messages.empty')} />
           ) : (
-            data.map(({ conversation, other, lastMessage }) => {
+            data.map(({ conversation, displayName, isGroup, other, lastMessage }) => {
               const unread = unreadIds.has(conversation.id);
               return (
                 <button
@@ -61,10 +61,16 @@ export function MessagesScreen() {
                   className="w-full flex items-center gap-3 p-3 rounded-2xl border text-left active:opacity-80 transition-colors"
                   style={unread ? UNREAD_ROW_STYLE : READ_ROW_STYLE}
                 >
-                  <Avatar name={other?.name ?? '?'} color={other?.avatar_color ?? '#333'} />
+                  {isGroup ? (
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-primary/15 text-primary flex-shrink-0">
+                      <MessageCircle size={18} />
+                    </div>
+                  ) : (
+                    <Avatar name={other?.name ?? '?'} color={other?.avatar_color ?? '#333'} />
+                  )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-sm truncate">{other?.name ?? '—'}</span>
+                      <span className="font-semibold text-sm truncate">{displayName}</span>
                       {lastMessage && (
                         <span className="text-[10px] text-muted-foreground flex-shrink-0">
                           {relativeTime(lastMessage.created_at, i18n.language)}

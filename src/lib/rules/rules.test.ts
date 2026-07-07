@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { evaluateJoin, isRequestActive, type JoinContext } from './partner';
+import {
+  evaluateJoin,
+  evaluateRespondJoin,
+  isRequestActive,
+  conversationListTitle,
+  shouldShowApplicationConversation,
+  partnerCardCTA,
+  type JoinContext,
+} from './partner';
 import { evaluateReview, normalizeRating, evaluateReviewUpdate, normalizeReviewContent } from './reviews';
 import { isClimbConfirmed, evaluateLogClimb, canConfirm } from './climbs';
 
@@ -64,6 +72,98 @@ describe('evaluateJoin (partner matching)', () => {
 
   it('treats a missing request as not found', () => {
     expect(evaluateJoin(baseJoin({ request: null })).reason).toBe('request_not_found');
+  });
+});
+
+describe('evaluateRespondJoin (partner accept/decline)', () => {
+  it('allows the author to respond to a pending joiner who has messaged', () => {
+    expect(
+      evaluateRespondJoin({
+        viewerId: 'author',
+        authorId: 'author',
+        participantUserId: 'joiner',
+        participantStatus: 'pending',
+        joinerHasMessaged: true,
+      }),
+    ).toMatchObject({ allowed: true });
+  });
+
+  it('blocks responding before the joiner has written', () => {
+    expect(
+      evaluateRespondJoin({
+        viewerId: 'author',
+        authorId: 'author',
+        participantUserId: 'joiner',
+        participantStatus: 'pending',
+        joinerHasMessaged: false,
+      }).reason,
+    ).toBe('joiner_has_not_messaged');
+  });
+
+  it('blocks non-authors', () => {
+    expect(
+      evaluateRespondJoin({
+        viewerId: 'joiner',
+        authorId: 'author',
+        participantUserId: 'joiner',
+        participantStatus: 'pending',
+        joinerHasMessaged: true,
+      }).reason,
+    ).toBe('not_author');
+  });
+
+  it('blocks responding when not pending', () => {
+    expect(
+      evaluateRespondJoin({
+        viewerId: 'author',
+        authorId: 'author',
+        participantUserId: 'joiner',
+        participantStatus: 'accepted',
+      }).reason,
+    ).toBe('not_pending');
+  });
+});
+
+describe('conversationListTitle', () => {
+  it('uses request title for partner groups', () => {
+    expect(
+      conversationListTitle({
+        kind: 'partner_group',
+        requestTitle: 'Weekend sport',
+        otherName: 'Alex',
+      }),
+    ).toBe('Weekend sport');
+  });
+
+  it('uses other user name for direct chats', () => {
+    expect(
+      conversationListTitle({
+        kind: 'partner_application',
+        requestTitle: 'Weekend sport',
+        otherName: 'Alex',
+      }),
+    ).toBe('Alex');
+  });
+});
+
+describe('partnerCardCTA', () => {
+  it('shows open group for the author and accepted joiners', () => {
+    expect(partnerCardCTA({ isAuthor: true, viewerStatus: null })).toBe('open_group');
+    expect(partnerCardCTA({ isAuthor: false, viewerStatus: 'accepted' })).toBe('open_group');
+  });
+
+  it('shows join message for new, pending, or declined viewers', () => {
+    expect(partnerCardCTA({ isAuthor: false, viewerStatus: null })).toBe('join_message');
+    expect(partnerCardCTA({ isAuthor: false, viewerStatus: 'pending' })).toBe('join_message');
+    expect(partnerCardCTA({ isAuthor: false, viewerStatus: 'declined' })).toBe('join_message');
+  });
+});
+
+describe('shouldShowApplicationConversation', () => {
+  it('shows only pending application threads', () => {
+    expect(shouldShowApplicationConversation('pending')).toBe(true);
+    expect(shouldShowApplicationConversation('accepted')).toBe(false);
+    expect(shouldShowApplicationConversation('declined')).toBe(false);
   });
 });
 

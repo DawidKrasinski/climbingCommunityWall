@@ -13,6 +13,7 @@ import { friendIdSet, sortFeedItems, sortPartnersByContactHistory } from '@/lib/
 import {
   usePartnerRequests,
   useJoinPartnerRequest,
+  openPartnerRequestGroup,
   type PartnerRequestWithAuthor,
 } from '@/features/partner-requests/queries';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -29,13 +30,14 @@ export function FeedScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { userId } = useAuth();
-  const { data: partnerData, isLoading: partnersLoading } = usePartnerRequests();
+  const { data: partnerData, isLoading: partnersLoading } = usePartnerRequests(userId);
   const { data: socialData, isLoading: socialLoading } = useSocialFeed();
   const { data: friendIds = [] } = useFriendIds(userId);
   const { data: engagementMap } = useFeedEngagement(socialData ?? [], userId);
   const join = useJoinPartnerRequest();
   const { openConversation } = useChatPopups();
   const unreadAlerts = useUnreadNotifications();
+  const [openingGroupId, setOpeningGroupId] = useState<string | null>(null);
 
   const [tab, setTab] = useState<FeedTab>('partners');
   const [type, setType] = useState<ClimbingType | 'all'>('all');
@@ -87,6 +89,22 @@ export function FeedScreen() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Error');
     }
+  }
+
+  async function handleOpenGroup(r: PartnerRequestWithAuthor) {
+    setOpeningGroupId(r.id);
+    try {
+      const groupId = r.group_conversation_id ?? (await openPartnerRequestGroup(r.id));
+      openConversation(groupId);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('partner.openGroupError'));
+    } finally {
+      setOpeningGroupId(null);
+    }
+  }
+
+  function handleOpenPending(conversationId: string) {
+    openConversation(conversationId);
   }
 
   const showSearch = tab === 'community' || tab === 'friends';
@@ -208,7 +226,15 @@ export function FeedScreen() {
                 </span>
               </div>
               {filteredPartners.map((r) => (
-                <PartnerCard key={r.id} request={r} onJoin={handleJoin} joining={join.isPending} />
+                <PartnerCard
+                  key={r.id}
+                  request={r}
+                  onJoin={handleJoin}
+                  onOpenGroup={handleOpenGroup}
+                  onOpenPending={handleOpenPending}
+                  joining={join.isPending}
+                  openingGroup={openingGroupId === r.id}
+                />
               ))}
             </>
           )

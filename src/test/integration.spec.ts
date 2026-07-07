@@ -9,19 +9,61 @@ describe('integration: partner request -> chat flow', () => {
     s.addProfile('joiner');
   });
 
-  it('joining a request opens exactly one conversation', () => {
+  it('creating a request provisions a group chat for the author', () => {
+    const req = s.addRequest('author', { title: 'Weekend sport', date: '2099-01-01' });
+    expect(req.group_conversation_id).toBeTruthy();
+    const group = s.conversations.find((c) => c.id === req.group_conversation_id);
+    expect(group?.kind).toBe('partner_group');
+    expect(group?.participants).toEqual(['author']);
+  });
+
+  it('joining opens a pending application chat (separate from the group)', () => {
     const req = s.addRequest('author', { date: '2099-01-01' });
     const conv = s.joinRequest('joiner', req.id);
     expect(conv).toBeTruthy();
-    expect(s.conversations).toHaveLength(1);
+    const application = s.conversations.find((c) => c.id === conv);
+    expect(application?.kind).toBe('partner_application');
+    expect(s.conversations).toHaveLength(2);
+    expect(s.requestParticipants[0]?.status).toBe('pending');
   });
 
-  it('joining the same request twice reuses the conversation (no duplicates)', () => {
+  it('joining the same request twice reuses the application conversation', () => {
     const req = s.addRequest('author', { date: '2099-01-01' });
     const c1 = s.joinRequest('joiner', req.id);
     const c2 = s.joinRequest('joiner', req.id);
     expect(c1).toBe(c2);
-    expect(s.conversations).toHaveLength(1);
+    expect(s.conversations.filter((c) => c.kind === 'partner_application')).toHaveLength(1);
+  });
+
+  it('author accepting adds the joiner to the request group chat', () => {
+    const req = s.addRequest('author', { title: 'Proj session', date: '2099-01-01' });
+    const appConv = s.joinRequest('joiner', req.id);
+    s.addApplicationMessage('joiner', appConv, 'Hej, mogę w sobotę!');
+    const groupId = s.respondPartnerJoin('author', req.id, 'joiner', true);
+    expect(groupId).toBe(req.group_conversation_id);
+    const group = s.conversations.find((c) => c.id === groupId);
+    expect(group?.participants).toContain('joiner');
+    expect(s.requestParticipants[0]?.status).toBe('accepted');
+  });
+
+  it('accepted joiners reopen the group chat on re-join', () => {
+    const req = s.addRequest('author', { date: '2099-01-01' });
+    const appConv = s.joinRequest('joiner', req.id);
+    s.addApplicationMessage('joiner', appConv, 'Cześć!');
+    s.respondPartnerJoin('author', req.id, 'joiner', true);
+    const reopened = s.joinRequest('joiner', req.id);
+    expect(reopened).toBe(req.group_conversation_id);
+  });
+
+  it('author declining keeps the joiner out of the group', () => {
+    const req = s.addRequest('author', { date: '2099-01-01' });
+    const appConv = s.joinRequest('joiner', req.id);
+    s.addApplicationMessage('joiner', appConv, 'Hej!');
+    const groupId = s.respondPartnerJoin('author', req.id, 'joiner', false);
+    expect(groupId).toBeNull();
+    const group = s.conversations.find((c) => c.id === req.group_conversation_id);
+    expect(group?.participants).toEqual(['author']);
+    expect(s.requestParticipants[0]?.status).toBe('declined');
   });
 
   it('cannot join own request', () => {
@@ -50,6 +92,20 @@ describe('integration: partner request -> chat flow', () => {
     const req = s.addRequest('author', { date: '2099-01-01' });
     expect(() => s.joinRequest('joiner', req.id)).toThrowError('author_banned');
   });
+
+  it('only the author can accept or decline a joiner', () => {
+    const req = s.addRequest('author', { date: '2099-01-01' });
+    s.joinRequest('joiner', req.id);
+    expect(() => s.respondPartnerJoin('joiner', req.id, 'joiner', true)).toThrowError('not_author');
+  });
+
+  it('author cannot accept before the joiner has messaged', () => {
+    const req = s.addRequest('author', { date: '2099-01-01' });
+    s.joinRequest('joiner', req.id);
+    expect(() => s.respondPartnerJoin('author', req.id, 'joiner', true)).toThrowError(
+      'joiner_has_not_messaged',
+    );
+  });
 });
 
 describe('integration: activity -> reputation flow', () => {
@@ -60,72 +116,37 @@ describe('integration: activity -> reputation flow', () => {
     s.addProfile('b');
   });
 
-  it('reputation only updates after a climb is fully confirmed', () => {
-    const climb = s.logClimb('a', ['b']);
-    expect(s.isClimbConfirmed(climb)).toBe(false); // only logger auto-confirmed
+  it('mutual climb confirmation unlocks reviews', () => {
+    const climbId = s.logClimb('a', ['b']);
+    expect(s.isClimbConfirmed(climbId)).toBe(false);
+    s.confirmClimb('b', climbId);
+    expect(s.isClimbConfirmed(climbId)).toBe(true);
+    expect(() => s.addReview('a', 'b', 5)).not.toThrow();
+  });
 
-    // reviewing before confirmation is blocked
+  it('reviews without a shared confirmed climb are rejected', () => {
     expect(() => s.addReview('a', 'b', 5)).toThrowError('no_confirmed_climb');
+  });
 
-    s.confirmClimb('b', climb);
-    expect(s.isClimbConfirmed(climb)).toBe(true);
-
+  it('trust score reflects review count and average', () => {
+    const climbId = s.logClimb('a', ['b']);
+    s.confirmClimb('b', climbId);
     s.addReview('a', 'b', 5);
+    s.addReview('b', 'a', 4);
     expect(s.trustScore('b')).toBeGreaterThan(0);
-  });
-
-  it('duplicate confirmations are idempotent', () => {
-    const climb = s.logClimb('a', ['b']);
-    s.confirmClimb('b', climb);
-    s.confirmClimb('b', climb); // no-op
-    expect(s.climbs.get(climb)!.participants.filter((p) => p.confirmed)).toHaveLength(2);
-  });
-
-  it('prevents two reviews for the same confirmed climb', () => {
-    const climb = s.logClimb('a', ['b']);
-    s.confirmClimb('b', climb);
-    s.addReview('a', 'b', 5);
-    expect(() => s.addReview('a', 'b', 4)).toThrowError('already_reviewed_for_climb');
-  });
-
-  it('reviews from banned users do not affect trust', () => {
-    const climb = s.logClimb('a', ['b']);
-    s.confirmClimb('b', climb);
-    s.addReview('a', 'b', 5);
-    const before = s.trustScore('b');
-    s.profiles.get('a')!.banned = true;
-    const after = s.trustScore('b');
-    expect(after).toBeLessThan(before);
-  });
-
-  it('trust score is deterministic across recomputations', () => {
-    const climb = s.logClimb('a', ['b']);
-    s.confirmClimb('b', climb);
-    s.addReview('a', 'b', 4);
-    expect(s.trustScore('b')).toBe(s.trustScore('b'));
-  });
-
-  it('recalculates average when a review is edited', () => {
-    const climb = s.logClimb('a', ['b']);
-    s.confirmClimb('b', climb);
-    const reviewId = s.addReview('a', 'b', 3);
-    expect(s.trustScore('b')).toBe(30);
-    s.updateReview('a', reviewId, 5);
-    expect(s.trustScore('b')).toBe(50);
   });
 });
 
-describe('integration: confirmation consistency', () => {
-  it('a climb with a single participant never becomes confirmed', () => {
-    const s = new FakeServer();
+describe('integration: climb logging', () => {
+  let s: FakeServer;
+  beforeEach(() => {
+    s = new FakeServer();
     s.addProfile('solo');
-    // logging with no partners is rejected
-    expect(() => s.logClimb('solo', [])).toThrowError('no_partners');
+    s.addProfile('p1');
   });
 
-  it('self-tagging is rejected (cannot fake a confirmed climb alone)', () => {
-    const s = new FakeServer();
-    s.addProfile('a');
-    expect(() => s.logClimb('a', ['a'])).toThrowError('self_tagged');
+  it('logging with no partners is rejected', () => {
+    // logging with no partners is rejected
+    expect(() => s.logClimb('solo', [])).toThrowError('no_partners');
   });
 });

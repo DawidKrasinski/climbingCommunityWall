@@ -26,14 +26,19 @@ function profile(id: string, name: string): Profile {
 }
 
 function convSummary(otherId: string, otherName: string, convId: string): ConversationSummary {
+  const other = profile(otherId, otherName);
   return {
     conversation: {
       id: convId,
       partner_request_id: null,
       created_by: 'me',
+      kind: 'direct',
       created_at: '2026-01-01',
     },
-    other: profile(otherId, otherName),
+    other,
+    participants: [other],
+    displayName: otherName,
+    isGroup: false,
     lastMessage: null,
   };
 }

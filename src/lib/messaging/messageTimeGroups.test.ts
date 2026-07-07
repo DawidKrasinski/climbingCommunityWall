@@ -3,6 +3,7 @@ import {
   messageBubbleBorderRadius,
   messageBubbleMarginTop,
   messageBubbleShape,
+  messageShowsAvatar,
   messageShowsTimeByDefault,
 } from './messageTimeGroups';
 
@@ -69,6 +70,19 @@ describe('messageShowsTimeByDefault', () => {
   });
 });
 
+describe('messageShowsAvatar', () => {
+  it('shows avatar only on the last bubble in a same-sender burst', () => {
+    const messages = [
+      msg(THEM, '2026-07-04T10:00:00.000Z', '1'),
+      msg(THEM, '2026-07-04T10:03:00.000Z', '2'),
+      msg(THEM, '2026-07-04T10:04:30.000Z', '3'),
+    ];
+    expect(messageShowsAvatar(messages, 0)).toBe(false);
+    expect(messageShowsAvatar(messages, 1)).toBe(false);
+    expect(messageShowsAvatar(messages, 2)).toBe(true);
+  });
+});
+
 describe('messageBubbleShape', () => {
   it('assigns first, middle, last in a burst', () => {
     const messages = [
@@ -132,7 +146,7 @@ describe('messageBubbleMarginTop', () => {
       msg(ME, '2026-07-04T10:01:00.000Z', '2'),
     ];
     expect(messageBubbleMarginTop(messages, 0)).toBe('');
-    expect(messageBubbleMarginTop(messages, 1)).toBe('mt-1.5');
+    expect(messageBubbleMarginTop(messages, 1)).toBe('mt-1');
   });
 
   it('keeps normal gap between separate senders', () => {
@@ -140,6 +154,6 @@ describe('messageBubbleMarginTop', () => {
       msg(ME, '2026-07-04T10:00:00.000Z', '1'),
       msg(THEM, '2026-07-04T10:01:00.000Z', '2'),
     ];
-    expect(messageBubbleMarginTop(messages, 1)).toBe('mt-3');
+    expect(messageBubbleMarginTop(messages, 1)).toBe('mt-2');
   });
 });

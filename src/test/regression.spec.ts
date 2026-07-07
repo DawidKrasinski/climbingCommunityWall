@@ -21,7 +21,7 @@ describe('regression', () => {
     const a = s.joinRequest('joiner', req.id);
     const b = s.joinRequest('joiner', req.id);
     expect(a).toBe(b);
-    expect(s.conversations).toHaveLength(1);
+    expect(s.conversations.filter((c) => c.kind === 'partner_application')).toHaveLength(1);
 
     const decision = evaluateJoin({
       request: { id: req.id, author_id: 'author', status: 'open', date: '2099-01-01' },

@@ -63,3 +63,68 @@ export function isRequestActive(
   if (request.date && isPastDate(request.date, now)) return false;
   return true;
 }
+
+export type ParticipantStatus = 'pending' | 'accepted' | 'declined';
+
+export type ConversationKind = 'direct' | 'partner_application' | 'partner_group';
+
+export type RespondJoinDenialReason =
+  | 'not_authenticated'
+  | 'not_author'
+  | 'not_pending'
+  | 'participant_not_found'
+  | 'joiner_has_not_messaged';
+
+export interface RespondJoinContext {
+  viewerId: string | null;
+  authorId: string;
+  participantUserId: string;
+  participantStatus: ParticipantStatus | null;
+  /** Author may respond only after the joiner has sent at least one message. */
+  joinerHasMessaged?: boolean;
+}
+
+export interface RespondJoinDecision {
+  allowed: boolean;
+  reason?: RespondJoinDenialReason;
+}
+
+/** Author may accept or decline after the joiner has introduced themselves in chat. */
+export function evaluateRespondJoin(ctx: RespondJoinContext): RespondJoinDecision {
+  if (!ctx.viewerId) return { allowed: false, reason: 'not_authenticated' };
+  if (!ctx.participantStatus) return { allowed: false, reason: 'participant_not_found' };
+  if (ctx.viewerId !== ctx.authorId) return { allowed: false, reason: 'not_author' };
+  if (ctx.participantStatus !== 'pending') return { allowed: false, reason: 'not_pending' };
+  if (!ctx.joinerHasMessaged) return { allowed: false, reason: 'joiner_has_not_messaged' };
+  return { allowed: true };
+}
+
+/** Title shown in the conversation list. */
+export function conversationListTitle(opts: {
+  kind: ConversationKind | string;
+  requestTitle: string | null;
+  otherName: string | null;
+}): string {
+  if (opts.kind === 'partner_group') {
+    return opts.requestTitle?.trim() || 'Partner group';
+  }
+  return opts.otherName?.trim() || '—';
+}
+
+/** Hide 1:1 application threads once the author has decided. */
+export function shouldShowApplicationConversation(
+  status: ParticipantStatus | null | undefined,
+): boolean {
+  return status === 'pending';
+}
+
+export type PartnerCardCTA = 'open_group' | 'join_message';
+
+/** Which primary action the partner card should show for the current viewer. */
+export function partnerCardCTA(opts: {
+  isAuthor: boolean;
+  viewerStatus: ParticipantStatus | null;
+}): PartnerCardCTA {
+  if (opts.isAuthor || opts.viewerStatus === 'accepted') return 'open_group';
+  return 'join_message';
+}

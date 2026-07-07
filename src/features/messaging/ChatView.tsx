@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Send, Shield, Mountain, X, Minus } from 'lucide-react';
+import { toast } from 'sonner';
+import { ArrowLeft, Send, Shield, Mountain, X, Minus, Users, UserPlus, UserX } from 'lucide-react';
 import { Avatar } from '@/components/shared/Avatar';
 import { Spinner } from '@/components/shared/EmptyState';
 import { timeOfDay } from '@/lib/format';
@@ -9,10 +10,12 @@ import {
   messageBubbleBorderRadius,
   messageBubbleMarginTop,
   messageBubbleShape,
+  messageShowsAvatar,
   messageShowsTimeByDefault,
 } from '@/lib/messaging/messageTimeGroups';
 import { useAuth } from '@/features/auth/AuthProvider';
-import type { Message } from '@/lib/supabase/database.types';
+import { useRespondPartnerJoin } from '@/features/partner-requests/queries';
+import type { Message, Profile } from '@/lib/supabase/database.types';
 import { useConversationContext } from './queries';
 import { useChatThread } from './useChatThread';
 import { useChatPopups } from './ChatPopupContext';
@@ -33,7 +36,9 @@ export function ChatView({
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { userId } = useAuth();
-  const { focusConversation, markReadOnOpen, consumeMarkReadOnOpen } = useChatPopups();
+  const { focusConversation, markReadOnOpen, consumeMarkReadOnOpen, openConversation } =
+    useChatPopups();
+  const respond = useRespondPartnerJoin();
   const isPopup = variant === 'popup';
   const { data: ctx, isLoading } = useConversationContext(conversationId, userId);
   const { messages, send, markRead } = useChatThread(conversationId, { autoMarkRead: !isPopup });
@@ -52,7 +57,6 @@ export function ChatView({
     void markRead();
   };
 
-  // User explicitly opened from the messages rail or toast.
   useEffect(() => {
     if (!isPopup || markReadOnOpen !== conversationId) return;
     if (consumeMarkReadOnOpen(conversationId)) {
@@ -61,7 +65,6 @@ export function ChatView({
     }
   }, [isPopup, markReadOnOpen, conversationId, consumeMarkReadOnOpen, markRead]);
 
-  // While actively engaged in a popup, new messages also count as read.
   useEffect(() => {
     if (!isPopup || !engagedRef.current) return;
     void markRead();
@@ -89,6 +92,27 @@ export function ChatView({
     setInput('');
   }
 
+  async function handleRespond(accept: boolean) {
+    if (!ctx?.requestId || !ctx.pendingJoiner) return;
+    try {
+      const groupId = await respond.mutateAsync({
+        requestId: ctx.requestId,
+        userId: ctx.pendingJoiner.userId,
+        accept,
+      });
+      if (accept && groupId) {
+        toast.success(t('partner.accepted'));
+        openConversation(groupId);
+      } else {
+        toast.message(t('partner.declined'));
+        if (isPopup && onClose) onClose();
+        else navigate('/messages');
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Error');
+    }
+  }
+
   if (isLoading || !ctx) {
     return (
       <div className="flex flex-col h-full">
@@ -104,7 +128,14 @@ export function ChatView({
     );
   }
 
-  const other = ctx.other;
+  const { other, isGroup, displayName, participants, isApplicationChat } = ctx;
+  const joinerHasMessaged =
+    ctx.joinerHasMessaged ||
+    (ctx.pendingJoiner != null &&
+      messages.some((m) => m.sender_id === ctx.pendingJoiner?.userId));
+  const canRespond = !!ctx.pendingJoiner && joinerHasMessaged;
+  const isPendingJoiner =
+    isApplicationChat && ctx.viewerParticipantStatus === 'pending' && !isGroup;
   const showQuickChat = !isPopup && messages.length === 0;
   const quick = [
     t('messages.quick.hello'),
@@ -112,23 +143,34 @@ export function ChatView({
     t('messages.quick.climb'),
     t('messages.quick.niceToMeet'),
   ];
+  const participantMap = new Map(participants.map((p) => [p.id, p]));
+  const headerTarget = isGroup ? null : other;
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* Header */}
       <div
         className="flex items-center gap-2.5 px-3 py-2.5 border-b border-border flex-shrink-0 bg-card"
         onPointerDown={isPopup ? () => focusConversation(conversationId) : undefined}
       >
         {isPopup ? (
-          <button
-            type="button"
-            onClick={() => other && navigate(`/profile/${other.id}`)}
-            className="flex-shrink-0 rounded-full active:opacity-80"
-            aria-label={other?.name}
-          >
-            <Avatar name={other?.name ?? '?'} color={other?.avatar_color ?? '#333'} size="sm" />
-          </button>
+          isGroup ? (
+            <div className="w-8 h-8 rounded-full flex items-center justify-center bg-primary/15 text-primary flex-shrink-0">
+              <Users size={15} />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => headerTarget && navigate(`/profile/${headerTarget.id}`)}
+              className="flex-shrink-0 rounded-full active:opacity-80"
+              aria-label={headerTarget?.name}
+            >
+              <Avatar
+                name={headerTarget?.name ?? '?'}
+                color={headerTarget?.avatar_color ?? '#333'}
+                size="sm"
+              />
+            </button>
+          )
         ) : (
           <button
             onClick={() => navigate('/messages')}
@@ -138,43 +180,60 @@ export function ChatView({
             <ArrowLeft size={20} />
           </button>
         )}
-        {other && (
-          <>
-            {!isPopup && (
-              <button
-                type="button"
-                onClick={() => navigate(`/profile/${other.id}`)}
-                className="flex-shrink-0 rounded-full active:opacity-80"
-                aria-label={other.name}
-              >
-                <Avatar name={other.name} color={other.avatar_color} size="sm" />
-              </button>
-            )}
-            <button
-              className="flex-1 min-w-0 text-left"
-              onClick={() => navigate(`/profile/${other.id}`)}
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="font-semibold text-sm truncate leading-tight">{other.name}</span>
-                {other.verified && <Shield size={10} className="text-green-400 flex-shrink-0" />}
-              </div>
-              {!isPopup && other.location && (
-                <span className="text-[11px] text-muted-foreground truncate block leading-tight">
-                  {other.location}
-                </span>
+
+        {isGroup ? (
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-sm truncate leading-tight">{displayName}</span>
+            </div>
+            <span className="text-[11px] text-muted-foreground truncate block leading-tight">
+              {t('partner.groupMembers', { count: participants.length })}
+            </span>
+          </div>
+        ) : (
+          headerTarget && (
+            <>
+              {!isPopup && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/profile/${headerTarget.id}`)}
+                  className="flex-shrink-0 rounded-full active:opacity-80"
+                  aria-label={headerTarget.name}
+                >
+                  <Avatar name={headerTarget.name} color={headerTarget.avatar_color} size="sm" />
+                </button>
               )}
-            </button>
-            {!isPopup && (
               <button
-                onClick={() => navigate(`/climbs/new?with=${other.id}`)}
-                className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-primary/30 bg-primary/10 text-primary active:opacity-80"
-                aria-label={t('messages.logClimb')}
+                className="flex-1 min-w-0 text-left"
+                onClick={() => navigate(`/profile/${headerTarget.id}`)}
               >
-                <Mountain size={15} />
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-sm truncate leading-tight">
+                    {headerTarget.name}
+                  </span>
+                  {headerTarget.verified && (
+                    <Shield size={10} className="text-green-400 flex-shrink-0" />
+                  )}
+                </div>
+                {!isPopup && headerTarget.location && (
+                  <span className="text-[11px] text-muted-foreground truncate block leading-tight">
+                    {headerTarget.location}
+                  </span>
+                )}
               </button>
-            )}
-          </>
+              {!isPopup && (
+                <button
+                  onClick={() => navigate(`/climbs/new?with=${headerTarget.id}`)}
+                  className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 border border-primary/30 bg-primary/10 text-primary active:opacity-80"
+                  aria-label={t('messages.logClimb')}
+                >
+                  <Mountain size={15} />
+                </button>
+              )}
+            </>
+          )
         )}
+
         {isPopup && (
           <div className="flex items-center gap-0.5 ml-1">
             {onMinimize && (
@@ -199,7 +258,7 @@ export function ChatView({
         )}
       </div>
 
-      {ctx.requestLabel && !isPopup && (
+      {ctx.requestLabel && isApplicationChat && !isPopup && (
         <div className="mx-4 my-2.5 flex items-center gap-2 p-2.5 rounded-xl bg-primary/10 border border-primary/20 flex-shrink-0">
           <Mountain size={12} className="text-primary flex-shrink-0" />
           <p className="text-[11px] text-muted-foreground flex-1 min-w-0">
@@ -209,11 +268,53 @@ export function ChatView({
         </div>
       )}
 
-      {/* Messages */}
+      {isPendingJoiner && (
+        <div className="mx-3 my-2 p-3 rounded-xl border border-border bg-muted/40 flex-shrink-0">
+          <p className="text-xs text-muted-foreground leading-relaxed">{t('partner.joinerIntro')}</p>
+        </div>
+      )}
+
+      {ctx.pendingJoiner && !canRespond && (
+        <div className="mx-3 my-2 p-3 rounded-xl border border-border bg-muted/40 flex-shrink-0">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t('partner.authorWaitForMessage', { name: ctx.pendingJoiner.profile.name })}
+          </p>
+        </div>
+      )}
+
+      {canRespond && ctx.pendingJoiner && (
+        <div className="mx-3 my-2 p-3 rounded-xl border border-border bg-muted/50 flex-shrink-0 space-y-2">
+          <p className="text-xs text-muted-foreground">
+            {t('partner.respondPrompt', { name: ctx.pendingJoiner.profile.name })}
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={respond.isPending}
+              onClick={() => void handleRespond(true)}
+              className="flex-1 py-2 rounded-lg text-sm font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-60"
+              style={{ background: 'linear-gradient(135deg,#f07030,#d95e20)' }}
+            >
+              <UserPlus size={14} />
+              {t('partner.accept')}
+            </button>
+            <button
+              type="button"
+              disabled={respond.isPending}
+              onClick={() => void handleRespond(false)}
+              className="flex-1 py-2 rounded-lg text-sm font-semibold border border-border bg-card text-muted-foreground flex items-center justify-center gap-1.5 disabled:opacity-60"
+            >
+              <UserX size={14} />
+              {t('partner.decline')}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div
         ref={scrollRef}
         onPointerDown={isPopup ? engageWithChat : undefined}
-        className="flex-1 overflow-y-auto px-3 py-2 min-h-0"
+        className="flex-1 overflow-y-auto px-3 py-1.5 min-h-0"
       >
         {messages.map((msg, index) => (
           <ChatMessageRow
@@ -224,6 +325,8 @@ export function ChatView({
             userId={userId}
             language={i18n.language}
             revealedTimes={revealedTimes}
+            showSenderAvatar={isGroup}
+            sender={participantMap.get(msg.sender_id) ?? null}
             onToggleTime={(id, showByDefault) => {
               if (showByDefault) return;
               setRevealedTimes((prev) => {
@@ -251,7 +354,6 @@ export function ChatView({
         </div>
       )}
 
-      {/* Composer */}
       <div className="flex items-center gap-2 px-3 py-2 border-t border-border flex-shrink-0">
         <input
           value={input}
@@ -280,6 +382,8 @@ function ChatMessageRow({
   userId,
   language,
   revealedTimes,
+  showSenderAvatar,
+  sender,
   onToggleTime,
 }: {
   msg: Message;
@@ -288,6 +392,8 @@ function ChatMessageRow({
   userId: string | null;
   language: string;
   revealedTimes: Set<string>;
+  showSenderAvatar: boolean;
+  sender: Profile | null;
   onToggleTime: (id: string, showByDefault: boolean) => void;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -299,6 +405,7 @@ function ChatMessageRow({
   const marginTop = messageBubbleMarginTop(messages, index);
   const showTimeByDefault = messageShowsTimeByDefault(messages, index);
   const showTime = showTimeByDefault || revealedTimes.has(msg.id);
+  const showAvatar = showSenderAvatar && !mine && messageShowsAvatar(messages, index);
   const innerRounded = shape !== 'single' && !fullWidth;
   const radii = messageBubbleBorderRadius(shape, mine, { innerRounded });
 
@@ -321,29 +428,42 @@ function ChatMessageRow({
   return (
     <div
       ref={rowRef}
-      className={`flex flex-col max-w-[80%] ${marginTop} ${mine ? 'ml-auto items-end' : 'items-start'}`}
+      className={`flex flex-col max-w-[85%] ${marginTop} ${mine ? 'ml-auto items-end' : 'items-start'}`}
     >
-      <button
-        ref={bubbleRef}
-        type="button"
-        onClick={() => onToggleTime(msg.id, showTimeByDefault)}
-        className={`px-3 py-1.5 max-w-full min-w-0 text-left ${showTimeByDefault ? '' : 'cursor-pointer'}`}
-        style={{
-          ...(mine
-            ? { background: 'linear-gradient(135deg,#f07030,#d95e20)' }
-            : { background: 'var(--muted)' }),
-          ...radii,
-        }}
-      >
-        <p
-          className="text-sm leading-relaxed break-words whitespace-pre-wrap"
-          style={{ color: mine ? '#fff' : 'var(--foreground)' }}
-        >
-          {msg.body}
-        </p>
-      </button>
+      <div className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+        {!mine && showSenderAvatar && (
+          <div className="w-8 flex-shrink-0 mr-2 flex flex-col justify-end self-stretch">
+            {showAvatar && sender ? (
+              <Avatar name={sender.name} color={sender.avatar_color} size="sm" />
+            ) : null}
+          </div>
+        )}
+        <div className={`flex flex-col min-w-0 ${mine ? 'items-end' : 'items-start'}`}>
+          <button
+            ref={bubbleRef}
+            type="button"
+            onClick={() => onToggleTime(msg.id, showTimeByDefault)}
+            className={`px-3 py-1 max-w-full min-w-0 text-left ${showTimeByDefault ? '' : 'cursor-pointer'}`}
+            style={{
+              ...(mine
+                ? { background: 'linear-gradient(135deg,#f07030,#d95e20)' }
+                : { background: 'var(--muted)' }),
+              ...radii,
+            }}
+          >
+            <p
+              className="text-sm leading-relaxed break-words whitespace-pre-wrap"
+              style={{ color: mine ? '#fff' : 'var(--foreground)' }}
+            >
+              {msg.body}
+            </p>
+          </button>
+        </div>
+      </div>
       {showTime && (
-        <span className="text-[10px] text-muted-foreground mt-0.5 px-1">
+        <span
+          className={`text-[10px] text-muted-foreground mt-0.5 px-1 ${!mine && showSenderAvatar ? 'ml-10' : ''}`}
+        >
           {timeOfDay(msg.created_at, language)}
         </span>
       )}

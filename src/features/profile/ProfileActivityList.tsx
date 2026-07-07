@@ -9,6 +9,8 @@ import { useFeedEngagement } from '@/features/feed/engagementQueries';
 import { relativeTime } from '@/lib/format';
 import type { ProfileActivityItem } from '@/lib/profile/profileActivity';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useChatPopups } from '@/features/messaging/ChatPopupContext';
+import { openPartnerRequestGroup } from '@/features/partner-requests/queries';
 import { useProfileActivity } from './profileActivityQueries';
 
 export function ProfileActivityList({ userId }: { userId: string }) {
@@ -53,6 +55,7 @@ function ProfileActivityRow({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { openConversation } = useChatPopups();
 
   if (row.kind === 'social') {
     return <SocialFeedCard item={row.item} engagementMap={engagementMap} />;
@@ -92,7 +95,17 @@ function ProfileActivityRow({
   return (
     <button
       type="button"
-      onClick={() => navigate(`/requests/${request.id}`)}
+      onClick={() => {
+        void (async () => {
+          try {
+            const groupId =
+              request.group_conversation_id ?? (await openPartnerRequestGroup(request.id));
+            openConversation(groupId);
+          } catch {
+            // ignore — card is not critical path
+          }
+        })();
+      }}
       className="w-full rounded-2xl border border-border bg-card p-4 text-left shadow-sm active:opacity-80"
     >
       <div className="flex items-start gap-3">

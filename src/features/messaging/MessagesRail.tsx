@@ -38,7 +38,7 @@ export function MessagesRail() {
         ) : !data || data.length === 0 ? (
           <EmptyState icon={<MessageCircle size={20} />} title={t('messages.empty')} />
         ) : (
-          data.map(({ conversation, other, lastMessage }) => {
+          data.map(({ conversation, displayName, isGroup, other, lastMessage }) => {
             const active = popups.includes(conversation.id);
             const unread = unreadIds.has(conversation.id);
             return (
@@ -54,10 +54,16 @@ export function MessagesRail() {
                       : 'transparent',
                 }}
               >
-                <Avatar name={other?.name ?? '?'} color={other?.avatar_color ?? '#333'} size="sm" />
+                {isGroup ? (
+                  <div className="w-8 h-8 rounded-full flex items-center justify-center bg-primary/15 text-primary flex-shrink-0">
+                    <MessageCircle size={15} />
+                  </div>
+                ) : (
+                  <Avatar name={other?.name ?? '?'} color={other?.avatar_color ?? '#333'} size="sm" />
+                )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-sm truncate">{other?.name ?? '—'}</span>
+                    <span className="font-semibold text-sm truncate">{displayName}</span>
                     {lastMessage && (
                       <span className="text-[10px] text-muted-foreground flex-shrink-0">
                         {relativeTime(lastMessage.created_at, i18n.language)}

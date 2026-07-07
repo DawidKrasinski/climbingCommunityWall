@@ -115,15 +115,18 @@ export type PartnerRequest = {
   notes: string | null;
   status: RequestStatus;
   media_urls: string[];
+  group_conversation_id: string | null;
   created_at: string;
   updated_at: string;
 };
+
+export type PartnerParticipantStatus = 'pending' | 'accepted' | 'declined';
 
 export type PartnerRequestParticipant = {
   id: string;
   request_id: string;
   user_id: string;
-  status: string;
+  status: PartnerParticipantStatus;
   conversation_id: string | null;
   created_at: string;
 };
@@ -132,6 +135,7 @@ export type Conversation = {
   id: string;
   partner_request_id: string | null;
   created_by: string | null;
+  kind: 'direct' | 'partner_application' | 'partner_group';
   created_at: string;
 };
 

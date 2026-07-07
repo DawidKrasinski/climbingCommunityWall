@@ -1,9 +1,14 @@
 // In-memory reference implementation of the server's safety-critical behavior.
-// It mirrors the SQL functions (join_partner_request, refresh_climb_confirmation,
-// enforce_review_gating, recompute_trust_score) using the SAME pure rules the
-// client uses. Integration tests assert cross-system consistency against it.
+// It mirrors the SQL functions (join_partner_request, respond_partner_join,
+// refresh_climb_confirmation, enforce_review_gating, recompute_trust_score)
+// using the SAME pure rules the client uses. Integration tests assert
+// cross-system consistency against it.
 
-import { evaluateJoin } from '@/lib/rules/partner';
+import {
+  evaluateJoin,
+  evaluateRespondJoin,
+  type ParticipantStatus,
+} from '@/lib/rules/partner';
 import { evaluateReview, evaluateReviewUpdate, normalizeReviewContent } from '@/lib/rules/reviews';
 import { isClimbConfirmed, evaluateLogClimb } from '@/lib/rules/climbs';
 import { computeTrustScore } from '@/lib/trust';
@@ -16,13 +21,22 @@ interface Profile {
 interface PartnerRequest {
   id: string;
   author_id: string;
+  title: string | null;
   status: 'open' | 'closed' | 'cancelled';
   date: string | null;
+  group_conversation_id: string | null;
 }
 interface Conversation {
   id: string;
-  partner_request_id: string;
+  partner_request_id: string | null;
+  kind: 'direct' | 'partner_application' | 'partner_group';
   participants: string[];
+}
+interface RequestParticipant {
+  request_id: string;
+  user_id: string;
+  status: ParticipantStatus;
+  conversation_id: string;
 }
 interface Climb {
   id: string;
@@ -37,10 +51,18 @@ interface Review {
   rating: number;
 }
 
+interface ChatMessage {
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+}
+
 export class FakeServer {
   profiles = new Map<string, Profile>();
   requests = new Map<string, PartnerRequest>();
   conversations: Conversation[] = [];
+  requestParticipants: RequestParticipant[] = [];
+  messages: ChatMessage[] = [];
   climbs = new Map<string, Climb>();
   reviews: Review[] = [];
   blocks = new Set<string>(); // `${a}|${b}`
@@ -61,10 +83,20 @@ export class FakeServer {
     const r: PartnerRequest = {
       id: this.id('req'),
       author_id,
+      title: null,
       status: 'open',
       date: null,
+      group_conversation_id: null,
       ...opts,
     };
+    const group: Conversation = {
+      id: this.id('conv'),
+      partner_request_id: r.id,
+      kind: 'partner_group',
+      participants: [author_id],
+    };
+    this.conversations.push(group);
+    r.group_conversation_id = group.id;
     this.requests.set(r.id, r);
     return r;
   }
@@ -77,38 +109,112 @@ export class FakeServer {
     return this.blocks.has(`${a}|${b}`) || this.blocks.has(`${b}|${a}`);
   }
 
-  /** Mirrors join_partner_request(). Throws on denial, returns conversation id. */
+  private participant(requestId: string, userId: string): RequestParticipant | null {
+    return (
+      this.requestParticipants.find((p) => p.request_id === requestId && p.user_id === userId) ??
+      null
+    );
+  }
+
+  private findApplicationConversation(requestId: string, userId: string): Conversation | null {
+    return (
+      this.conversations.find(
+        (c) =>
+          c.partner_request_id === requestId &&
+          c.kind === 'partner_application' &&
+          c.participants.includes(userId),
+      ) ?? null
+    );
+  }
+
+  /** Mirrors join_partner_request(). Returns the chat the joiner should open. */
   joinRequest(viewerId: string | null, requestId: string): string {
     const request = this.requests.get(requestId) ?? null;
+    const existing = request ? this.participant(requestId, viewerId!) : null;
     const decision = evaluateJoin({
       request,
       viewerId,
       viewerBanned: viewerId ? this.profiles.get(viewerId)?.banned : false,
       authorBanned: request ? this.profiles.get(request.author_id)?.banned : false,
-      alreadyJoined: !!request && this.findConversation(requestId, viewerId!) !== null,
+      alreadyJoined: !!existing && existing.status !== 'declined',
       blockedEitherWay: !!request && !!viewerId && this.blockedBetween(viewerId, request.author_id),
     });
     if (!decision.allowed) throw new Error(decision.reason);
 
-    // reuse existing conversation (no duplicates)
-    const existing = this.findConversation(requestId, viewerId!);
-    if (existing) return existing.id;
+    if (existing?.status === 'accepted') {
+      return request!.group_conversation_id!;
+    }
 
-    const conv: Conversation = {
-      id: this.id('conv'),
-      partner_request_id: requestId,
-      participants: [viewerId!, request!.author_id],
-    };
-    this.conversations.push(conv);
-    return conv.id;
+    const application =
+      this.findApplicationConversation(requestId, viewerId!) ??
+      (() => {
+        const conv: Conversation = {
+          id: this.id('conv'),
+          partner_request_id: requestId,
+          kind: 'partner_application',
+          participants: [viewerId!, request!.author_id],
+        };
+        this.conversations.push(conv);
+        return conv;
+      })();
+
+    if (existing) {
+      existing.status = 'pending';
+      existing.conversation_id = application.id;
+    } else {
+      this.requestParticipants.push({
+        request_id: requestId,
+        user_id: viewerId!,
+        status: 'pending',
+        conversation_id: application.id,
+      });
+    }
+
+    return application.id;
   }
 
-  private findConversation(requestId: string, userId: string): Conversation | null {
-    return (
-      this.conversations.find(
-        (c) => c.partner_request_id === requestId && c.participants.includes(userId),
-      ) ?? null
+  addApplicationMessage(senderId: string, conversationId: string, body: string) {
+    this.messages.push({ conversation_id: conversationId, sender_id: senderId, body });
+  }
+
+  private joinerHasMessaged(conversationId: string, joinerId: string): boolean {
+    return this.messages.some(
+      (m) => m.conversation_id === conversationId && m.sender_id === joinerId,
     );
+  }
+
+  /** Mirrors respond_partner_join(). Returns group conversation id on accept. */
+  respondPartnerJoin(
+    authorId: string | null,
+    requestId: string,
+    joinerId: string,
+    accept: boolean,
+  ): string | null {
+    const request = this.requests.get(requestId);
+    if (!request) throw new Error('request_not_found');
+    const part = this.participant(requestId, joinerId);
+    const decision = evaluateRespondJoin({
+      viewerId: authorId,
+      authorId: request.author_id,
+      participantUserId: joinerId,
+      participantStatus: part?.status ?? null,
+      joinerHasMessaged: part
+        ? this.joinerHasMessaged(part.conversation_id, joinerId)
+        : false,
+    });
+    if (!decision.allowed) throw new Error(decision.reason);
+
+    if (accept) {
+      part!.status = 'accepted';
+      const group = this.conversations.find((c) => c.id === request.group_conversation_id);
+      if (group && !group.participants.includes(joinerId)) {
+        group.participants.push(joinerId);
+      }
+      return request.group_conversation_id;
+    }
+
+    part!.status = 'declined';
+    return null;
   }
 
   /** Mirrors logging a climb + tagging partners (logger auto-confirmed). */

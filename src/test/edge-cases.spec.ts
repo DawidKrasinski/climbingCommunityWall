@@ -76,7 +76,7 @@ describe('edge: race conditions', () => {
     const c1 = s.joinRequest('joiner', req.id);
     const c2 = s.joinRequest('joiner', req.id);
     expect(c1).toBe(c2);
-    expect(s.conversations).toHaveLength(1);
+    expect(s.conversations.filter((c) => c.kind === 'partner_application')).toHaveLength(1);
   });
 
   it('double-click message send dedupes by clientId', () => {

@@ -43,7 +43,7 @@ vi.mock('@/lib/supabase/client', () => {
       case 'profiles':
         return PROFILE;
       case 'conversations':
-        return { id: 'conv1', partner_request_id: null, created_by: 'me', created_at: '2020-01-01' };
+        return { id: 'conv1', partner_request_id: null, created_by: 'me', kind: 'direct', created_at: '2020-01-01' };
       case 'partner_requests':
         return {
           id: 'req1',

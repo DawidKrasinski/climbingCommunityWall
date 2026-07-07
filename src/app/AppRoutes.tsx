@@ -14,7 +14,6 @@ import { ChatRouteScreen } from '@/features/messaging/ChatRouteScreen';
 import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
 import { ProfileScreen } from '@/features/profile/ProfileScreen';
 import { CreatePartnerRequestScreen } from '@/features/partner-requests/CreatePartnerRequestScreen';
-import { RequestDetailScreen } from '@/features/partner-requests/RequestDetailScreen';
 import { LogClimbScreen } from '@/features/climbs/LogClimbScreen';
 import { CreateReviewScreen, EditReviewScreen } from '@/features/reviews/CreateReviewScreen';
 import {
@@ -38,7 +37,6 @@ export function AppRoutes() {
           <Route path="/signup" element={<RedirectIfAuthed><AuthScreen mode="signup" /></RedirectIfAuthed>} />
           <Route path="/onboarding" element={<OnboardingScreen />} />
           <Route path="/requests/new" element={<RequireAuth><CreatePartnerRequestScreen /></RequireAuth>} />
-          <Route path="/requests/:id" element={<RequireAuth><RequestDetailScreen /></RequireAuth>} />
           <Route path="/messages/:id" element={<RequireAuth><ChatRouteScreen /></RequireAuth>} />
           <Route path="/climbs/new" element={<RequireAuth><LogClimbScreen /></RequireAuth>} />
           <Route path="/sessions/new" element={<RequireAuth><LogClimbScreen /></RequireAuth>} />
