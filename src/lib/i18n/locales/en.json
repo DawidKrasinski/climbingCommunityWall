@@ -197,7 +197,7 @@
   "climb": {
     "logTitle": "Log a climb together",
     "sessionTitle": "Climb session",
-    "sessionSubtitle": "Real-world climbing with partners — affects trust once confirmed.",
+    "sessionSubtitle": "Log a real climbing session with partners.",
     "logSubtitle": "Tag your partners. Each must confirm before it counts.",
     "stepWhere": "Where & when",
     "stepRoutes": "Routes on session",
@@ -353,7 +353,7 @@
   },
   "create": {
     "title": "What do you want to add?",
-    "subtitle": "Sessions build trust. Posts are stories. Atlas: rock first, then routes.",
+    "subtitle": "Pick what you want to share.",
     "step": "Step {{n}}",
     "sections": {
       "realWorld": "On the rock",
@@ -363,15 +363,17 @@
       "profile": "Profile & training"
     },
     "session": "Climb session",
-    "sessionDesc": "Real climbing with partners — affects trust",
+    "sessionDesc": "Real climbing with partners",
     "partnerRequest": "Partner request",
     "partnerRequestDesc": "Find a climbing partner",
     "post": "Post",
-    "postDesc": "Story, photos, reflection — no trust impact",
+    "postDesc": "Story, photos, reflection",
     "postBody": "Content",
     "postBodyPlaceholder": "What happened? How did it go?",
-    "postLocationPlaceholder": "Optional: gym, crag…",
-    "postTrustHint": "Posts do not affect trust score. Confirmed sessions do.",
+    "postLocationPlaceholder": "Gym, crag, area…",
+    "addPhoto": "Add photo",
+    "credentialTitlePlaceholder": "Course or qualification name",
+    "credentialIssuerPlaceholder": "Issuer or organization",
     "route": "Route",
     "routeDesc": "On a selected rock — with photo and line drawing",
     "routeStepRock": "Pick a rock",
@@ -399,6 +401,8 @@
     "certificationDesc": "Courses & qualifications",
     "credential": "Credential",
     "credentialDesc": "Courses, qualifications, safety training",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "unavailable": "Not available yet",
+    "unavailableDesc": "This content type is not available yet."
   }
 }

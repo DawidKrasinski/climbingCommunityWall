@@ -8,9 +8,12 @@ import { useAreas } from '@/features/atlas/queries';
 import { useRocks } from '@/features/atlas/rocksQueries';
 import { RouteDrawingEditor } from '@/components/atlas/RouteDrawingEditor';
 import { MapPinPicker } from '@/components/atlas/MapPinPicker';
-import { CreateHint, CreateStepBar } from '@/components/create/CreateFormParts';
+import { CreateStepBar } from '@/components/create/CreateFormParts';
+import { EditablePostComposer } from '@/components/create/EditablePostComposer';
+import { EditableCredentialComposer } from '@/components/create/EditableCredentialComposer';
 import { buildSmoothCurvePath } from '@/lib/routeDrawing';
 import type { RoutePoint } from '@/lib/routeDrawing';
+import type { CredentialKind } from '@/lib/supabase/database.types';
 import { MediaUploadField } from '@/components/media/MediaUploadField';
 import { prepareEntityMediaPaths } from '@/lib/prepareEntityMedia';
 import { uploadMediaFile, validateMediaFile } from '@/lib/media';
@@ -70,7 +73,6 @@ export function CreatePostScreen() {
   return (
     <FormScreen
       title={t('create.post')}
-      subtitle={t('create.postDesc')}
       footer={
         <SubmitButton
           label={t('common.publish')}
@@ -93,16 +95,14 @@ export function CreatePostScreen() {
         />
       }
     >
-      <CreateHint>{t('create.postTrustHint')}</CreateHint>
-      <Field label={t('create.postBody')}>
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={4} className="input resize-none" placeholder={t('create.postBodyPlaceholder')} />
-      </Field>
-      <Field label={t('partner.create.location')}>
-        <input value={location} onChange={(e) => setLocation(e.target.value)} className="input" placeholder={t('create.postLocationPlaceholder')} />
-      </Field>
-      <Field label={t('media.label')}>
-        <MediaUploadField pendingFiles={mediaFiles} onPendingChange={setMediaFiles} />
-      </Field>
+      <EditablePostComposer
+        content={content}
+        onContentChange={setContent}
+        location={location}
+        onLocationChange={setLocation}
+        mediaFiles={mediaFiles}
+        onMediaFilesChange={setMediaFiles}
+      />
     </FormScreen>
   );
 }
@@ -487,12 +487,12 @@ export function CreateCertificationScreen() {
   const [title, setTitle] = useState('');
   const [issuer, setIssuer] = useState('');
   const [issuedOn, setIssuedOn] = useState('');
+  const [kind, setKind] = useState<CredentialKind>('course');
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
 
   return (
     <FormScreen
       title={t('create.credential')}
-      subtitle={t('create.credentialDesc')}
       footer={
         <SubmitButton
           label={t('common.publish')}
@@ -501,7 +501,7 @@ export function CreateCertificationScreen() {
             run(async () => {
               const media_urls = await prepareEntityMediaPaths('credential', userId!, mediaFiles, [], t);
               if (media_urls === null) return { ok: false as const, msg: t('media.error.uploadFailed') };
-              const p = certificationSchema.safeParse({ title, issuer, issued_on: issuedOn || null, media_urls });
+              const p = certificationSchema.safeParse({ title, issuer, kind, issued_on: issuedOn || null, media_urls });
               if (!p.success) return { ok: false as const, msg: firstError(p.error.issues) };
               return {
                 ok: true as const,
@@ -515,18 +515,18 @@ export function CreateCertificationScreen() {
         />
       }
     >
-      <Field label={t('create.certification')}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" />
-      </Field>
-      <Field label={t('create.certificationDesc')}>
-        <input value={issuer} onChange={(e) => setIssuer(e.target.value)} className="input" />
-      </Field>
-      <Field label={t('climb.date')}>
-        <input type="date" value={issuedOn} onChange={(e) => setIssuedOn(e.target.value)} className="input" />
-      </Field>
-      <Field label={t('media.label')}>
-        <MediaUploadField pendingFiles={mediaFiles} onPendingChange={setMediaFiles} allowVideo={false} />
-      </Field>
+      <EditableCredentialComposer
+        title={title}
+        onTitleChange={setTitle}
+        issuer={issuer}
+        onIssuerChange={setIssuer}
+        issuedOn={issuedOn}
+        onIssuedOnChange={setIssuedOn}
+        kind={kind}
+        onKindChange={setKind}
+        mediaFiles={mediaFiles}
+        onMediaFilesChange={setMediaFiles}
+      />
     </FormScreen>
   );
 }

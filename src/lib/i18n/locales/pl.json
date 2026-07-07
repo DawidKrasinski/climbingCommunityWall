@@ -201,7 +201,7 @@
   "climb": {
     "logTitle": "Zapisz wspólną wspinaczkę",
     "sessionTitle": "Sesja wspinaczkowa",
-    "sessionSubtitle": "Realna wspinaczka z partnerami — wpływa na trust po potwierdzeniu.",
+    "sessionSubtitle": "Zapisz realną sesję wspinaczkową z partnerami.",
     "logSubtitle": "Oznacz partnerów. Każdy musi potwierdzić.",
     "stepWhere": "Gdzie i kiedy",
     "stepRoutes": "Drogi na sesji",
@@ -356,7 +356,7 @@
   },
   "create": {
     "title": "Co chcesz dodać?",
-    "subtitle": "Sesje budują trust. Posty to relacje. Atlas: najpierw skała, potem droga.",
+    "subtitle": "Wybierz, co chcesz dodać.",
     "step": "Krok {{n}}",
     "sections": {
       "realWorld": "Sesja na skale",
@@ -366,15 +366,17 @@
       "profile": "Profil i trening"
     },
     "session": "Sesja wspinaczkowa",
-    "sessionDesc": "Realna wspinaczka z partnerami — wpływa na trust",
+    "sessionDesc": "Realna wspinaczka z partnerami",
     "partnerRequest": "Szukam partnera",
     "partnerRequestDesc": "Ogłoszenie partnerskie",
     "post": "Post",
-    "postDesc": "Relacja, zdjęcia, refleksja — bez wpływu na trust",
+    "postDesc": "Relacja, zdjęcia, refleksja",
     "postBody": "Treść",
     "postBodyPlaceholder": "Co się wydarzyło? Jak poszło?",
-    "postLocationPlaceholder": "Opcjonalnie: hala, skała…",
-    "postTrustHint": "Posty nie wpływają na trust score. Do ocen służą potwierdzone sesje.",
+    "postLocationPlaceholder": "Hala, skała, rejon…",
+    "addPhoto": "Dodaj zdjęcie",
+    "credentialTitlePlaceholder": "Nazwa kursu lub kwalifikacji",
+    "credentialIssuerPlaceholder": "Organizator lub instytucja",
     "route": "Droga",
     "routeDesc": "Na wybranej skale — ze zdjęciem i rysunkiem linii",
     "routeStepRock": "Wybierz skałę",
@@ -402,6 +404,8 @@
     "certificationDesc": "Kursy i uprawnienia",
     "credential": "Certyfikat / kwalifikacja",
     "credentialDesc": "Kursy, uprawnienia, szkolenia BHP",
-    "comingSoon": "Wkrótce"
+    "comingSoon": "Wkrótce",
+    "unavailable": "Niedostępne",
+    "unavailableDesc": "Ta zawartość nie jest jeszcze dostępna."
   }
 }
