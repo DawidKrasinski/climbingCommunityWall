@@ -36,7 +36,7 @@ export function PhoneLayout() {
   return (
     <div className="min-h-[100dvh] flex justify-center">
       <div
-        className="w-full max-w-md flex flex-col overflow-hidden relative"
+        className="w-full max-w-md lg:max-w-xl flex flex-col overflow-hidden relative"
         style={{ height: '100dvh' }}
       >
         <Outlet />

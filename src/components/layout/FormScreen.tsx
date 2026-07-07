@@ -26,8 +26,14 @@ export function FormScreen({
           {subtitle && <p className="text-[11px] text-muted-foreground truncate">{subtitle}</p>}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">{children}</div>
-      <div className="px-4 pb-6 pt-2 flex-shrink-0 border-t border-border">{footer}</div>
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="px-4 py-3 lg:px-8 lg:py-6 space-y-4 max-w-lg lg:max-w-2xl mx-auto w-full">
+          {children}
+        </div>
+      </div>
+      <div className="px-4 lg:px-8 pb-6 pt-2 flex-shrink-0 border-t border-border">
+        <div className="max-w-lg lg:max-w-2xl mx-auto">{footer}</div>
+      </div>
     </div>
   );
 }

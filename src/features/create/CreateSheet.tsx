@@ -1,25 +1,14 @@
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import {
-  Users,
-  TrendingUp,
-  Mountain,
-  MapPin,
-  Check,
-  Activity,
-  Award,
-  Calendar,
-  X,
-  ChevronRight,
-  ArrowRight,
-} from 'lucide-react';
+import { Users, TrendingUp, Check, Award, Calendar, X, ChevronRight } from 'lucide-react';
 
 interface CreateOption {
   key: string;
   to: string;
   icon: React.ReactNode;
   color: string;
-  highlight?: boolean;
+  hero?: boolean;
+  unavailable?: boolean;
 }
 
 export function CreateSheet({ onClose }: { onClose: () => void }) {
@@ -31,135 +20,100 @@ export function CreateSheet({ onClose }: { onClose: () => void }) {
     navigate(to);
   }
 
-  const session: CreateOption = {
-    key: 'session',
-    to: '/sessions/new',
-    icon: <Check size={20} />,
-    color: '#a855f7',
-    highlight: true,
-  };
-
-  const partner: CreateOption = {
+  const hero: CreateOption = {
     key: 'partnerRequest',
     to: '/requests/new',
-    icon: <Users size={20} />,
+    icon: <Users size={26} />,
     color: '#f07030',
+    hero: true,
   };
 
-  const post: CreateOption = {
-    key: 'post',
-    to: '/posts/new',
-    icon: <TrendingUp size={20} />,
-    color: '#8b949e',
-  };
-
-  const rock: CreateOption = {
-    key: 'rock',
-    to: '/rocks/new',
-    icon: <Mountain size={20} />,
-    color: '#3b82f6',
-  };
-
-  const route: CreateOption = {
-    key: 'route',
-    to: '/routes/new',
-    icon: <MapPin size={20} />,
-    color: '#22c55e',
-  };
-
-  const training: CreateOption = {
-    key: 'training',
-    to: '/training/new',
-    icon: <Activity size={20} />,
-    color: '#f59e0b',
-  };
-
-  const credential: CreateOption = {
-    key: 'credential',
-    to: '/credentials/new',
-    icon: <Award size={20} />,
-    color: '#ec4899',
-  };
-
-  const event: CreateOption = {
-    key: 'event',
-    to: '/events/new',
-    icon: <Calendar size={20} />,
-    color: '#06b6d4',
-  };
+  const grid: CreateOption[] = [
+    {
+      key: 'session',
+      to: '/sessions/new',
+      icon: <Check size={20} />,
+      color: '#a855f7',
+    },
+    {
+      key: 'post',
+      to: '/posts/new',
+      icon: <TrendingUp size={20} />,
+      color: '#8b949e',
+    },
+    {
+      key: 'event',
+      to: '/events/new',
+      icon: <Calendar size={20} />,
+      color: '#06b6d4',
+      unavailable: true,
+    },
+    {
+      key: 'credential',
+      to: '/credentials/new',
+      icon: <Award size={20} />,
+      color: '#ec4899',
+    },
+  ];
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end lg:justify-center lg:items-center">
       <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-card rounded-t-3xl lg:rounded-3xl px-4 pt-4 pb-8 border-t lg:border border-border shadow-2xl max-w-md w-full mx-auto max-h-[92dvh] overflow-y-auto">
+      <div className="relative bg-card rounded-t-3xl lg:rounded-3xl px-4 pt-4 pb-8 border-t lg:border border-border shadow-2xl max-w-md lg:max-w-xl w-full mx-auto max-h-[92dvh] overflow-y-auto">
         <div className="flex items-start justify-between mb-1">
           <div>
             <h2 className="font-bold text-lg" style={{ fontFamily: 'Barlow Condensed, sans-serif' }}>
               {t('create.title')}
             </h2>
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-[280px]">{t('create.subtitle')}</p>
+            <p className="text-xs text-muted-foreground mt-0.5 max-w-sm">{t('create.subtitle')}</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0"
+          >
             <X size={15} className="text-muted-foreground" />
           </button>
         </div>
 
-        <div className="space-y-5 mt-4">
-          {/* Real-world session — primary */}
-          <section>
-            <SectionLabel>{t('create.sections.realWorld')}</SectionLabel>
-            <div className="mt-2 space-y-2">
-              <OptionCard opt={session} onPick={go} t={t} />
-              <OptionCard opt={partner} onPick={go} t={t} compact />
-            </div>
-          </section>
+        <div className="mt-4 space-y-2">
+          <HeroCard opt={hero} onPick={go} t={t} />
 
-          {/* Atlas: Rock → Route */}
-          <section>
-            <SectionLabel>{t('create.sections.atlas')}</SectionLabel>
-            <p className="text-[11px] text-muted-foreground mt-1 mb-2">{t('create.atlasFlowHint')}</p>
-            <div className="flex items-stretch gap-1.5">
-              <AtlasStep opt={rock} step={1} onPick={go} t={t} />
-              <div className="flex items-center text-muted-foreground/50 px-0.5">
-                <ArrowRight size={14} />
-              </div>
-              <AtlasStep opt={route} step={2} onPick={go} t={t} />
-            </div>
-          </section>
-
-          {/* Story — posts don't affect trust */}
-          <section>
-            <SectionLabel>{t('create.sections.story')}</SectionLabel>
-            <div className="mt-2">
-              <OptionCard opt={post} onPick={go} t={t} hint={t('create.postTrustHint')} />
-            </div>
-          </section>
-
-          {/* Community events */}
-          <section>
-            <SectionLabel>{t('create.sections.community')}</SectionLabel>
-            <div className="mt-2">
-              <OptionCard opt={event} onPick={go} t={t} compact />
-            </div>
-          </section>
-
-          {/* Profile / training log */}
-          <section>
-            <SectionLabel>{t('create.sections.profile')}</SectionLabel>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <OptionCard opt={training} onPick={go} t={t} compact grid />
-              <OptionCard opt={credential} onPick={go} t={t} compact grid />
-            </div>
-          </section>
+          <div className="grid grid-cols-2 gap-2">
+            {grid.map((opt) => (
+              <OptionCard key={opt.key} opt={opt} onPick={go} t={t} />
+            ))}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
+function HeroCard({
+  opt,
+  onPick,
+  t,
+}: {
+  opt: CreateOption;
+  onPick: (to: string) => void;
+  t: (k: string) => string;
+}) {
   return (
-    <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{children}</div>
+    <button
+      type="button"
+      onClick={() => onPick(opt.to)}
+      className="w-full flex items-center gap-4 p-4 rounded-2xl text-left active:opacity-90 transition-opacity"
+      style={{ background: 'linear-gradient(135deg,#f07030,#d95e20)' }}
+    >
+      <div className="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0 text-white">
+        {opt.icon}
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="text-lg font-bold text-white leading-tight">{t(`create.${opt.key}`)}</div>
+        <div className="text-sm text-white/85 mt-0.5">{t(`create.${opt.key}Desc`)}</div>
+      </div>
+      <ChevronRight size={22} className="text-white/80 flex-shrink-0" />
+    </button>
   );
 }
 
@@ -167,83 +121,41 @@ function OptionCard({
   opt,
   onPick,
   t,
-  compact,
-  grid,
-  hint,
 }: {
   opt: CreateOption;
   onPick: (to: string) => void;
   t: (k: string) => string;
-  compact?: boolean;
-  grid?: boolean;
-  hint?: string;
 }) {
-  return (
-    <button
-      type="button"
-      onClick={() => onPick(opt.to)}
-      className={`w-full flex items-center gap-3 rounded-2xl border text-left transition-opacity active:opacity-70 ${
-        compact ? 'p-3' : 'p-3.5'
-      } ${grid ? 'flex-col items-start gap-2' : ''}`}
-      style={
-        opt.highlight
-          ? { background: 'rgba(168,85,247,0.1)', borderColor: 'rgba(168,85,247,0.35)' }
-          : { background: 'var(--background)', borderColor: 'var(--border)' }
-      }
-    >
-      <div
-        className={`rounded-xl flex items-center justify-center flex-shrink-0 ${grid ? 'w-9 h-9' : 'w-10 h-10'}`}
-        style={{ background: `${opt.color}22`, color: opt.color }}
-      >
-        {opt.icon}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="font-semibold text-sm" style={{ color: opt.highlight ? '#a855f7' : 'var(--foreground)' }}>
-          {t(`create.${opt.key}`)}
-        </div>
-        <div className="text-[11px] text-muted-foreground leading-snug">{t(`create.${opt.key}Desc`)}</div>
-        {hint && <div className="text-[10px] text-muted-foreground/80 mt-1">{hint}</div>}
-      </div>
-      {!grid && <ChevronRight size={16} className="text-muted-foreground flex-shrink-0" />}
-    </button>
-  );
-}
+  const unavailable = !!opt.unavailable;
 
-function AtlasStep({
-  opt,
-  step,
-  onPick,
-  t,
-}: {
-  opt: CreateOption;
-  step: number;
-  onPick: (to: string) => void;
-  t: (k: string) => string;
-}) {
   return (
     <button
       type="button"
-      onClick={() => onPick(opt.to)}
-      className="flex-1 flex flex-col gap-2 p-3 rounded-2xl border text-left active:opacity-70 transition-opacity"
-      style={{ background: 'var(--background)', borderColor: 'var(--border)' }}
+      disabled={unavailable}
+      onClick={() => !unavailable && onPick(opt.to)}
+      className={`flex flex-col items-start gap-2 p-3 rounded-2xl border text-left min-h-[100px] lg:min-h-[108px] bg-background ${
+        unavailable ? 'opacity-60 cursor-not-allowed' : 'active:opacity-70 transition-opacity hover:border-primary/20'
+      }`}
+      style={{ borderColor: 'var(--border)' }}
     >
-      <div className="flex items-center justify-between">
-        <span
-          className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
-          style={{ background: `${opt.color}22`, color: opt.color }}
-        >
-          {step}/2
-        </span>
+      <div className="flex items-start justify-between w-full gap-2">
         <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center"
+          className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{ background: `${opt.color}22`, color: opt.color }}
         >
           {opt.icon}
         </div>
+        {unavailable && (
+          <span className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-muted text-muted-foreground leading-tight text-right max-w-[72px]">
+            {t('create.unavailable')}
+          </span>
+        )}
       </div>
-      <div>
-        <div className="font-semibold text-sm">{t(`create.${opt.key}`)}</div>
-        <div className="text-[10px] text-muted-foreground mt-0.5">{t(`create.${opt.key}Desc`)}</div>
+      <div className="min-w-0 w-full">
+        <div className="font-semibold text-sm leading-tight">{t(`create.${opt.key}`)}</div>
+        <div className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+          {unavailable ? t('create.unavailableDesc') : t(`create.${opt.key}Desc`)}
+        </div>
       </div>
     </button>
   );

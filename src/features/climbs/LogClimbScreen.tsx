@@ -158,9 +158,9 @@ export function LogClimbScreen() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+      <div className="flex-1 overflow-y-auto min-h-0">
+        <div className="px-4 py-3 lg:px-8 lg:py-6 space-y-4 max-w-lg lg:max-w-2xl mx-auto w-full">
         <CreateStepBar step={step} total={3} label={stepLabel} />
-        <CreateHint>{t('climb.trustHint')}</CreateHint>
 
         {step === 1 && (
           <>
@@ -292,9 +292,11 @@ export function LogClimbScreen() {
             </Labeled>
           </>
         )}
+        </div>
       </div>
 
-      <div className="px-4 pb-6 pt-2 flex-shrink-0 border-t border-border">
+      <div className="px-4 lg:px-8 pb-6 pt-2 flex-shrink-0 border-t border-border">
+        <div className="max-w-lg lg:max-w-2xl mx-auto">
         {step < 3 ? (
           <button
             type="button"
@@ -315,6 +317,7 @@ export function LogClimbScreen() {
             {t('climb.submitSession')}
           </button>
         )}
+        </div>
       </div>
     </div>
   );
