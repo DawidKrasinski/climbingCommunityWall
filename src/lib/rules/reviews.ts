@@ -1,5 +1,10 @@
+/**
+ * Review gating and content normalization — mirrors `enforce_review_gating()` and reviews RLS.
+ *
+ * @see docs/sessions-and-reviews.md
+ */
+
 // Pure decision logic for the review gating system.
-// Mirrors enforce_review_gating() + the reviews RLS / unique constraint.
 
 export type ReviewDenialReason =
   | 'not_authenticated'

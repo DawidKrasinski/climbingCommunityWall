@@ -1,3 +1,9 @@
+/**
+ * Feed list search and sort — client-side filter over merged social items.
+ *
+ * @see docs/feed.md
+ */
+
 export type FeedTargetKind = 'post' | 'session' | 'training' | 'event';
 
 export interface FeedSearchable {
@@ -23,6 +29,7 @@ function matchesQuery(item: FeedSearchable, query: string): boolean {
   );
 }
 
+/** Case-insensitive substring match on text, author name, and subtitle. */
 export function filterFeedItems<T extends FeedSearchable>(items: T[], query: string): T[] {
   const q = query.trim().toLowerCase();
   if (!q) return items;

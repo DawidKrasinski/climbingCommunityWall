@@ -1,3 +1,11 @@
+/**
+ * iMessage-style message bubble grouping and border radii.
+ * Messages from the same sender within {@link MESSAGE_TIME_GROUP_MS} merge visually.
+ *
+ * @see docs/messaging.md
+ */
+
+/** Max gap (ms) between consecutive same-sender messages to stay in one burst. */
 export const MESSAGE_TIME_GROUP_MS = 5 * 60 * 1000;
 
 export interface ChatMessageLike {

@@ -1,3 +1,9 @@
+/**
+ * Supabase Realtime subscription for new messages — one channel per user.
+ *
+ * @see docs/messaging.md
+ */
+
 import { supabase } from '@/lib/supabase/client';
 
 export type InsertedMessage = {

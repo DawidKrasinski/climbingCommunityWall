@@ -1,3 +1,9 @@
+/**
+ * Application route tree — phone layout for focused flows, AppShell for main tabs.
+ *
+ * @see docs/core-loop.md
+ */
+
 import { Routes, Route, Navigate } from 'react-router';
 import { RequireAuth, RedirectIfAuthed } from '@/features/auth/guards';
 import { AppShell, PhoneLayout } from '@/components/layout/AppShell';

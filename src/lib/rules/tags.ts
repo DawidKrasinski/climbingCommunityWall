@@ -1,3 +1,10 @@
+/**
+ * Consent-based tagging for posts, activities, and sessions.
+ * Every tag starts pending — no silent tagging.
+ *
+ * @see supabase/migrations/0005_domain_refactor.sql (tag_invites)
+ */
+
 // Consent-based tagging — one model for post / activity / session.
 
 export type TagTargetType = 'post' | 'activity' | 'session';

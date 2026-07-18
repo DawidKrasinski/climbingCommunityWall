@@ -1,3 +1,9 @@
+/**
+ * Route line drawing on rock photos — normalized 0..1 coordinates, SVG path output.
+ *
+ * Used by `RouteDrawingEditor` in the atlas feature.
+ */
+
 /** Normalized point on route photo (0..1). */
 export type RoutePoint = { x: number; y: number };
 

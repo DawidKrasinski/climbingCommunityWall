@@ -1,3 +1,8 @@
+/**
+ * Zod schemas for create/edit forms across features.
+ * Shared field limits in {@link LIMITS}; grades/dates validated via lib helpers.
+ */
+
 import { z } from 'zod';
 import { isValidGrade, isValidGradeRange } from './grades';
 import { isValidScheduleDate, isValidLogDate, isValidIsoDate } from './dates';

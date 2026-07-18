@@ -1,3 +1,10 @@
+/**
+ * Partner request queries and mutations (feed list, join, open group).
+ *
+ * @see docs/partner-requests.md
+ * @see src/lib/rules/partner.ts for pure decision logic
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
 import type { PartnerParticipantStatus, PartnerRequest, Profile } from '@/lib/supabase/database.types';
@@ -18,6 +25,7 @@ export interface PendingJoinerSummary {
 
 const SELECT = '*, author:profiles!partner_requests_author_id_fkey(*)';
 
+/** Open partner requests for the feed, enriched with participant counts and viewer status. */
 export function usePartnerRequests(userId: string | null) {
   return useQuery({
     queryKey: ['partner-requests', userId],

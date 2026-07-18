@@ -1,3 +1,9 @@
+/**
+ * Main home screen — partner requests + social feed (community / friends tabs).
+ *
+ * @see docs/feed.md
+ */
+
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';

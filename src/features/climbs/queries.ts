@@ -1,3 +1,9 @@
+/**
+ * Climb session logging and participant confirmation queries.
+ *
+ * @see docs/sessions-and-reviews.md
+ */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
 import type { Activity, ClimbSession, Profile, SessionParticipant } from '@/lib/supabase/database.types';

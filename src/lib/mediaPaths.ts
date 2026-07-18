@@ -1,3 +1,9 @@
+/**
+ * Bucket-relative media paths and public URL resolution.
+ *
+ * @see docs/media.md
+ */
+
 /** Supabase Storage bucket for user-uploaded media. */
 export const MEDIA_BUCKET = 'media';
 

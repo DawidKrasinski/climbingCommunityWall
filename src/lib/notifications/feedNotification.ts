@@ -1,3 +1,9 @@
+/**
+ * Notification list formatting, grouping, and safe navigation paths.
+ *
+ * @see docs/notifications.md
+ */
+
 import { parseFeedItemPath } from '@/lib/feed/deepLink';
 import { isReviewNotification, reviewNotificationLines } from './reviewNotification';
 

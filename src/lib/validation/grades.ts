@@ -1,11 +1,9 @@
+/**
+ * Grade parsing and validation (French sport + V-scale boulder).
+ * Cross-system grades use separate numeric bands — never compare across systems.
+ */
+
 // Grade parsing & validation for the supported systems.
-// Kept pure and dependency-free so it is exhaustively unit-testable.
-//
-//  - French sport: 1..9, optional sub a/b/c, optional + (e.g. 6a, 7b+, 9a)
-//  - V-scale boulder: V0..V17 (optionally with + / -), VB
-//  - UIAA (roman-ish): not parsed numerically here, accepted as freeform trad
-//
-// Returns a normalized numeric "difficulty index" so ranges can be compared.
 
 export type GradeSystem = 'french' | 'vscale';
 

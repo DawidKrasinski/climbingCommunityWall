@@ -1,3 +1,10 @@
+/**
+ * Review CRUD and gating checks against shared confirmed sessions.
+ *
+ * @see docs/sessions-and-reviews.md
+ * @see src/lib/rules/reviews.ts
+ */
+
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
 import { evaluateReview } from '@/lib/rules/reviews';
@@ -7,6 +14,7 @@ export interface ReviewWithAuthor extends Review {
   reviewer: { id: string; name: string; avatar_color: string };
 }
 
+/** Invalidate profile and review queries after create/update/delete. */
 export function invalidateReviewCaches(qc: QueryClient, revieweeId: string, reviewerId?: string) {
   qc.invalidateQueries({ queryKey: ['reviews', revieweeId] });
   qc.invalidateQueries({ queryKey: ['profile', revieweeId] });

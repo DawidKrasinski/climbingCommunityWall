@@ -1,3 +1,9 @@
+/**
+ * Display and locale helpers for profiles, feed, and messaging.
+ * Pure functions — safe to use anywhere without side effects.
+ */
+
+/** Two-letter (or one-word prefix) initials for avatar fallbacks. */
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
@@ -20,6 +26,7 @@ export function colorFromString(seed: string): string {
   return palette[Math.abs(hash) % palette.length];
 }
 
+/** Compact relative time, e.g. "5 minutes ago" / "wczoraj". */
 export function relativeTime(iso: string, locale = 'en'): string {
   const then = new Date(iso).getTime();
   const diff = Date.now() - then;
@@ -35,11 +42,13 @@ export function relativeTime(iso: string, locale = 'en'): string {
   return rtf.format(-months, 'month');
 }
 
+/** Partner request grade span, e.g. "6a–7b", or single bound if only one set. */
 export function gradeRange(min: string | null, max: string | null): string | null {
   if (min && max) return `${min}–${max}`;
   return min || max || null;
 }
 
+/** Localized hour:minute for chat timestamps. */
 export function timeOfDay(iso: string, locale = 'en'): string {
   return new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }

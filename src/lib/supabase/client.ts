@@ -1,3 +1,8 @@
+/**
+ * Typed Supabase browser client. Requires `VITE_SUPABASE_URL` and
+ * `VITE_SUPABASE_ANON_KEY` in `.env.local` (see README).
+ */
+
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 

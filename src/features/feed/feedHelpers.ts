@@ -1,3 +1,9 @@
+/**
+ * Map social feed items to searchable/sortable shape for {@link FeedScreen}.
+ *
+ * @see docs/feed.md
+ */
+
 import type { SocialFeedItem } from './socialQueries';
 import type { FeedSearchable, FeedTargetKind } from '@/lib/feed/searchFeed';
 
@@ -7,6 +13,7 @@ export interface FeedEngagement {
   userHelpful: boolean;
 }
 
+/** Stable engagement map key: `{kind}:{id}`. */
 export function feedEngagementKey(kind: FeedTargetKind, id: string): string {
   return `${kind}:${id}`;
 }

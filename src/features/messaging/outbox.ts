@@ -4,6 +4,8 @@
 // same client_id is sent to the server, where a unique index dedupes retries —
 // so double-clicks, offline replays and network retries can never create
 // duplicate messages. Pure and storage-injectable for testing.
+//
+// @see docs/messaging.md
 
 export interface OutboxMessage {
   clientId: string;

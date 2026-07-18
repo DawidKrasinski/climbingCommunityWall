@@ -1,3 +1,9 @@
+/**
+ * Derive stored trust score from raw review ratings (client-side preview).
+ *
+ * @see docs/sessions-and-reviews.md
+ */
+
 import { computeTrustScore } from '@/lib/trust';
 import { normalizeRating } from '@/lib/rules/reviews';
 

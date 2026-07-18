@@ -1,3 +1,9 @@
+/**
+ * Supabase Storage upload validation and helpers.
+ *
+ * @see docs/media.md
+ */
+
 import { supabase } from '@/lib/supabase/client';
 import {
   MEDIA_BUCKET,

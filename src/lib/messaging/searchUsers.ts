@@ -1,3 +1,7 @@
+/**
+ * User search for starting or finding DM threads — chats ranked above strangers.
+ */
+
 import type { ConversationSummary } from '@/features/messaging/queries';
 import type { Profile } from '@/lib/supabase/database.types';
 
@@ -15,6 +19,7 @@ function matchesName(name: string, query: string): boolean {
   return name.toLowerCase().includes(query.toLowerCase());
 }
 
+/** First shared conversation id between two participant lists, if any. */
 export function findSharedConversationId(myConvIds: string[], theirConvIds: string[]): string | null {
   const theirs = new Set(theirConvIds);
   return myConvIds.find((id) => theirs.has(id)) ?? null;

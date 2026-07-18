@@ -1,3 +1,7 @@
+/**
+ * Star histogram for profile review summary UI.
+ */
+
 export type StarRating = 5 | 4 | 3 | 2 | 1;
 
 export const STAR_RATINGS_DESC: StarRating[] = [5, 4, 3, 2, 1];

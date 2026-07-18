@@ -1,6 +1,10 @@
+/**
+ * Partner-matching decision logic — mirrors `join_partner_request` / `respond_partner_join` RPC.
+ *
+ * @see docs/partner-requests.md
+ */
+
 // Pure decision logic for the partner-matching system.
-// Mirrors the server-side checks in join_partner_request() / RLS so the client
-// can fail fast and tests can assert behavior deterministically.
 
 import { isPastDate } from '@/lib/validation/dates';
 
@@ -37,6 +41,10 @@ export interface JoinDecision {
   alreadyJoined?: boolean;
 }
 
+/**
+ * Whether the viewer may join this partner request.
+ * Re-joining is allowed and flagged via `alreadyJoined` for idempotent UI.
+ */
 export function evaluateJoin(ctx: JoinContext): JoinDecision {
   if (!ctx.viewerId) return deny('not_authenticated');
   if (ctx.viewerBanned) return deny('user_banned');

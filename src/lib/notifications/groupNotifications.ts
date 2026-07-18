@@ -1,3 +1,9 @@
+/**
+ * Adjacent notification grouping for reaction/comment/message bursts.
+ *
+ * @see docs/notifications.md
+ */
+
 import { feedNotificationLines, notificationClickPath } from './feedNotification';
 
 export const GROUPABLE_NOTIFICATION_TYPES = ['reaction', 'comment', 'message'] as const;
@@ -37,6 +43,7 @@ function groupKey(type: string, link: string | null): string | null {
   return `${type}:${link}`;
 }
 
+/** Merge consecutive notifications with the same type + link into one group row. */
 export function groupAdjacentNotifications(
   notifications: readonly NotificationRow[],
 ): NotificationListItem[] {

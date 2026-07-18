@@ -1,3 +1,9 @@
+/**
+ * Message conversation deep links (`/messages/{uuid}`).
+ *
+ * @see docs/messaging.md
+ */
+
 const MESSAGE_PATH = /^\/messages\/([0-9a-f-]{36})$/i;
 
 export function messageConversationPath(conversationId: string): string {

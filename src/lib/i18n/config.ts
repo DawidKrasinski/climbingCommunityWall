@@ -1,3 +1,7 @@
+/**
+ * i18next setup — English and Polish; language persisted in localStorage.
+ */
+
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
@@ -27,6 +31,7 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+/** Switch UI language and persist choice for next visit. */
 export function setLanguage(lang: Language) {
   localStorage.setItem(STORAGE_KEY, lang);
   void i18n.changeLanguage(lang);

@@ -1,3 +1,9 @@
+/**
+ * Unread conversation detection from read cursors and inbound messages.
+ *
+ * @see docs/messaging.md
+ */
+
 export interface ReadCursor {
   conversationId: string;
   lastReadAt: string | null;

@@ -1,3 +1,7 @@
+/**
+ * Profile timeline merge — social posts, authored routes, partner requests.
+ */
+
 import type { PartnerRequest, Route } from '@/lib/supabase/database.types';
 import type { SocialFeedItem } from '@/features/feed/socialQueries';
 

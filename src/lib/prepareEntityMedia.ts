@@ -1,3 +1,9 @@
+/**
+ * Form submit helper: upload pending files then merge paths for DB insert.
+ *
+ * @see docs/media.md
+ */
+
 import { toast } from 'sonner';
 import { uploadMediaFiles } from '@/lib/media';
 import { mergeMediaPaths } from '@/lib/mediaPaths';

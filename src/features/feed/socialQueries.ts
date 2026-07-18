@@ -1,3 +1,9 @@
+/**
+ * Merged social feed from posts, climb_sessions, training_sessions, and events.
+ *
+ * @see docs/feed.md
+ */
+
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
 import type { ClimbSession, Event, Post, Profile, TrainingSession } from '@/lib/supabase/database.types';
@@ -41,6 +47,7 @@ async function fetchSocialTable<T extends { author?: Profile | null }>(
   return result.data ?? [];
 }
 
+/** Fetch and merge four social tables into one chronologically sorted feed. */
 export function useSocialFeed() {
   return useQuery({
     queryKey: ['feed', 'social'],

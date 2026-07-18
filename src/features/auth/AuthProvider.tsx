@@ -1,3 +1,10 @@
+/**
+ * Supabase session + profile context for the whole app.
+ * Auto-provisions a profile row if the DB trigger did not run.
+ *
+ * @see docs/core-loop.md
+ */
+
 import {
   createContext,
   useContext,
@@ -21,6 +28,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+/** Root provider — mount once in `App.tsx`. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -95,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/** Access auth state; throws if used outside {@link AuthProvider}. */
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');

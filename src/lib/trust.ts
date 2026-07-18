@@ -1,5 +1,11 @@
-// Client-side mirror of the SQL recompute_trust_score() function.
-// trust_score is stored as rating × 10 (0 = no score, 50 = 5.0).
+/**
+ * Trust / review score display logic — client mirror of SQL `recompute_trust_score()`.
+ *
+ * Stored value: average review rating × 10 (0 = no reviews yet, 50 = 5.0 stars).
+ *
+ * @see docs/sessions-and-reviews.md
+ * @see supabase/migrations/0013_review_only_trust_score.sql
+ */
 
 export interface TrustInputs {
   reviewCount: number;

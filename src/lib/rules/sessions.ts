@@ -1,3 +1,9 @@
+/**
+ * Session confirmation and logging rules — mirrors `refresh_session_confirmation` trigger.
+ *
+ * @see docs/sessions-and-reviews.md
+ */
+
 // Session confirmation & creation rules — mirrors refresh_session_confirmation().
 
 export interface SessionParticipantState {
