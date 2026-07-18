@@ -1,5 +1,5 @@
 ---
-description: Core workflow standards — Test Driven Development and Mobile First
+description: Core workflow standards — TDD, documentation, and Mobile First
 alwaysApply: true
 ---
 
@@ -29,6 +29,14 @@ it('rejects out-of-range V grades', () => {
 });
 // then implement isValidGrade to satisfy it
 ```
+
+# Documentation (with every change)
+
+Same discipline as TDD: **document as you implement**, not after.
+
+1. Add `/** … */` JSDoc to every new or materially changed exported function.
+2. For multi-module flows, add or update `docs/*.md` (see `.cursor/rules/documentation.mdc`).
+3. Link from JSDoc to the workflow doc when the logic is non-obvious (`@see docs/…`).
 
 # Mobile First
 

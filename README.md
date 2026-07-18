@@ -16,7 +16,7 @@ This iteration implements the **core partner loop** end-to-end:
 
 ## Stack
 
-- React 18 + Vite 6 + Tailwind 4 + Radix/shadcn UI
+- React 18 + Vite 6 + Tailwind 4
 - [Supabase](https://supabase.com) (Postgres, Auth, RLS, Realtime)
 - TanStack Query (server state), react-router, react-i18next (EN/PL), Zod
 
@@ -90,26 +90,33 @@ psql "$DATABASE_URL" -f supabase/dist/full-setup-with-seed.sql
 
 Add `DATABASE_URL` to `.env.local` (see `.env.example`).
 
+## Documentation
+
+- **[docs/README.md](./docs/README.md)** — workflow index (partner flow, sessions, messaging, feed, …)
+- **Inline JSDoc** — `/** … */` on exported functions in `src/lib/**` and feature modules
+- **Contributor rules** — `.cursor/rules/workflow.mdc` (TDD + docs), `.cursor/rules/documentation.mdc`
+
 ## Project structure
 
 ```
 src/
   app/App.tsx            # providers + router shell
-  lib/                   # supabase client + types, i18n, trust formula, query client
+  app/AppRoutes.tsx      # route tree
+  lib/                   # supabase client, trust, rules, validation, feed/messaging helpers
   components/
-    ui/                  # shadcn components
     shared/              # Avatar, TrustScore, TypeBadge, Stars, EmptyState
     layout/              # AppShell, BottomNav, MissingConfig
   features/
     auth/                # landing, login/signup, onboarding, AuthProvider, guards
     feed/                # feed (partner-request priority + filters)
     partner-requests/    # card, create (draft + preview), detail, join
-    messaging/           # conversation list, realtime chat
+    messaging/           # conversation list, realtime chat, outbox
     climbs/              # log climb + mutual confirmation
     reviews/             # gated review creation
     profile/             # trust, reviews, certs, climbing history
     atlas/               # community climbing map
     notifications/       # alerts + pending climb confirmations
+docs/                    # cross-module workflow documentation
 supabase/
   migrations/            # schema, functions/triggers, RLS
   seed.sql               # local demo data
@@ -117,18 +124,17 @@ supabase/
 
 ## Trust Score
 
-A documented, tunable weighted formula (mirrored in SQL and `src/lib/trust.ts`):
+Average review rating stored as **rating × 10** (0 = no reviews yet, 50 = 5.0 stars).
+Recomputed by Postgres when reviews change (`recompute_trust_score`).
 
-| Input | Weight | Saturates at |
-|-------|-------:|-------------:|
-| Reviews (quality × coverage) | 40 | avg rating, 10 reviews |
-| Confirmed climbs | 25 | 20 |
-| Contributions (routes + areas) | 20 | 15 |
-| Certifications | 10 | 3 |
-| Account age | 5 | 365 days |
+| Display | Stored | Meaning |
+|---------|-------:|---------|
+| — | 0 | No reviews yet |
+| 4.7 | 47 | Average of all non-banned reviews |
 
-Recomputed by Postgres triggers whenever reviews, climb confirmations, or
-certifications change.
+Client mirror: `src/lib/trust.ts` · SQL: `supabase/migrations/0013_review_only_trust_score.sql`
+
+Details: [docs/sessions-and-reviews.md](./docs/sessions-and-reviews.md)
 
 ## Commands
 
