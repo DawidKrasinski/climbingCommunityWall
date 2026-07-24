@@ -1,0 +1,57 @@
+---
+description: Core workflow standards — TDD, documentation, and Mobile First
+alwaysApply: true
+---
+
+# Test Driven Development (TDD)
+
+Always write the test BEFORE the implementation.
+
+1. Write a failing test that describes the desired behavior.
+2. Run it and confirm it fails (red).
+3. Write the minimum implementation to make it pass (green).
+4. Refactor while keeping tests green.
+
+- Every bug fix starts with a regression test that reproduces the bug.
+- Core logic (validation, trust, rules, transforms) MUST have unit tests.
+- Run `npm test` before considering work done.
+- Tests use Vitest. Pure logic lives in `src/lib/**` and is tested in `*.test.ts`;
+  cross-system flows and security/edge cases live in `src/test/*.spec.ts`.
+
+```ts
+// ❌ BAD: implementation first, tests later (or never)
+export function isValidGrade(g: string) { /* ... */ }
+
+// ✅ GOOD: test first
+// grades.test.ts
+it('rejects out-of-range V grades', () => {
+  expect(isValidGrade('V18')).toBe(false);
+});
+// then implement isValidGrade to satisfy it
+```
+
+# Documentation (with every change)
+
+Same discipline as TDD: **document as you implement**, not after.
+
+1. Add `/** … */` JSDoc to every new or materially changed exported function.
+2. For multi-module flows, add or update `docs/*.md` (see `.cursor/rules/documentation.mdc`).
+3. Link from JSDoc to the workflow doc when the logic is non-obvious (`@see docs/…`).
+
+# Mobile First
+
+Design and style for phones first, then enhance upward for larger screens.
+
+- Base (unprefixed) Tailwind classes target mobile.
+- Use `sm:` / `md:` / `lg:` ONLY to enhance for bigger screens — never to fix mobile.
+- New UI must look correct on a narrow phone viewport before adding desktop layout.
+- Prefer the `useIsDesktop()` hook (`src/lib/useIsDesktop.ts`) only when layout
+  must branch structurally (e.g. sidebar vs bottom nav); prefer CSS breakpoints otherwise.
+
+```tsx
+// ✅ GOOD: mobile base, desktop enhancement
+<div className="flex flex-col gap-3 lg:flex-row lg:gap-6">
+
+// ❌ BAD: desktop-first then undoing it for mobile
+<div className="flex flex-row max-lg:flex-col">
+```

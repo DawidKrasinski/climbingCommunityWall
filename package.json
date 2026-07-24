@@ -1,0 +1,68 @@
+{
+  "name": "@figma/my-make-file",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "db:bundle": "node scripts/bundle-db.mjs",
+    "db:bundle:seed": "node scripts/bundle-db.mjs --seed",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:status": "node scripts/migrate.mjs --status",
+    "db:seed": "node scripts/migrate.mjs --seed",
+    "db:seed-auth": "node scripts/fix-demo-auth.mjs",
+    "db:fix-auth": "node scripts/fix-demo-auth.mjs",
+    "db:setup": "node scripts/migrate.mjs --seed",
+    "db:reset": "bash scripts/db-reset-local.sh",
+    "db:push": "bash scripts/db-push-hosted.sh"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.108.2",
+    "@tanstack/react-query": "^5.101.1",
+    "i18next": "^26.3.2",
+    "lucide-react": "0.487.0",
+    "react-i18next": "^17.0.8",
+    "react-router": "7.13.0",
+    "sonner": "2.0.3",
+    "tw-animate-css": "1.3.8",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.12",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "4.7.0",
+    "@vitest/coverage-v8": "^2.1.8",
+    "jsdom": "^25.0.1",
+    "pg": "^8.22.0",
+    "tailwindcss": "4.1.12",
+    "typescript": "^5.6.3",
+    "vite": "6.3.5",
+    "vitest": "^2.1.8"
+  },
+  "peerDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "6.3.5"
+    }
+  }
+}

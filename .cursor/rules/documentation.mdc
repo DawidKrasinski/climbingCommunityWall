@@ -1,0 +1,85 @@
+---
+description: Inline JSDoc and workflow docs — document as you code
+alwaysApply: true
+---
+
+# Document As You Code
+
+Treat documentation like TDD: **every new or changed public function gets a JSDoc block before the PR is done.**
+
+1. Write the test first (see workflow rule).
+2. Implement the function.
+3. Add a `/** … */` block describing purpose, inputs, return value, and non-obvious rules.
+4. For cross-file flows, link to the relevant `docs/*.md` file.
+
+## When to add JSDoc (`/** … */`)
+
+**Required** for:
+
+- Every exported function, class, hook, and type alias in `src/lib/**`
+- Pure decision logic in `src/lib/rules/**` (must mention the SQL/RPC it mirrors)
+- React hooks and query functions in `src/features/**`
+- Non-trivial helpers in `src/components/**`
+
+**Optional** for obvious one-liners and private helpers — use judgment.
+
+## JSDoc format
+
+```ts
+/**
+ * Short summary — what and why (one sentence).
+ *
+ * Longer context when needed: business rules, edge cases, idempotency,
+ * relation to Postgres triggers/RPC, or link to docs.
+ *
+ * @param ctx - …
+ * @returns …
+ * @see docs/partner-requests.md
+ */
+export function evaluateJoin(ctx: JoinContext): JoinDecision { … }
+```
+
+```ts
+// ❌ BAD: new exported function with no doc
+export function sortPartnersByContactHistory(partners, ids) { … }
+
+// ✅ GOOD: doc explains the ranking rule
+/** Partners whose authors are in `contactUserIds` (e.g. existing DMs) sort first. */
+export function sortPartnersByContactHistory(…) { … }
+```
+
+## When to add `docs/*.md` workflow files
+
+Add or update a markdown doc when the change:
+
+- Introduces a **new user-facing flow** (e.g. partner join, session confirm, review gating)
+- Changes **Postgres RPC, triggers, or RLS** behaviour
+- Spans **3+ modules** (UI + lib + Supabase) and is hard to infer from code alone
+- Renames domain concepts (`climbs` → `climb_sessions`, etc.)
+
+Place files under `docs/`. Start from `docs/README.md` (index). Name by domain:
+`partner-requests.md`, `sessions-and-reviews.md`, `messaging.md`, etc.
+
+Each workflow doc should include:
+
+1. **Goal** — what the user accomplishes
+2. **Steps** — numbered flow (UI → client → RPC → DB)
+3. **Rules** — gating, idempotency, denial reasons
+4. **Key files** — paths to lib, features, migrations
+5. **Tests** — which spec covers the flow
+
+Do **not** create `.md` for trivial UI tweaks or single-function refactors.
+
+## Keep docs in sync
+
+- If you change trust formula, review gating, or partner flow → update the matching `docs/*.md` in the same PR.
+- If README mentions a feature, ensure it matches `docs/` and `src/lib/**` (README is the entry point; `docs/` is the detail).
+
+## Where documentation lives
+
+| Kind | Location |
+|------|----------|
+| Function/module docs | `/** … */` above exports in source |
+| Cross-module workflows | `docs/*.md` |
+| Project setup | `README.md` |
+| AI / contributor rules | `.cursor/rules/*.mdc` |
